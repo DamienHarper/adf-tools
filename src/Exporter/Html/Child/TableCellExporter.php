@@ -26,7 +26,7 @@ class TableCellExporter extends HtmlExporter
         // TODO: support colwidth
 
         $this->tags = [
-            \sprintf('<td%s>', implode(' ', $attributes)),
+            \sprintf('<td %s>', implode(' ', $attributes)),
             '</td>',
         ];
     }
