@@ -7,6 +7,7 @@ namespace DH\Adf\Node\Block;
 use DH\Adf\Builder\BlockquoteBuilder;
 use DH\Adf\Builder\BulletListBuilder;
 use DH\Adf\Builder\CodeblockBuilder;
+use DH\Adf\Builder\ExtensionBuilder;
 use DH\Adf\Builder\HeadingBuilder;
 use DH\Adf\Builder\MediaGroupBuilder;
 use DH\Adf\Builder\MediaSingleBuilder;
@@ -17,7 +18,7 @@ use DH\Adf\Builder\RuleBuilder;
 use DH\Adf\Builder\TableBuilder;
 use DH\Adf\Builder\TaskListBuilder;
 use DH\Adf\Node\BlockNode;
-use DH\Adf\Node\Node;
+use DH\Adf\Node\Inline\Extension;
 use JsonSerializable;
 
 class Expand extends BlockNode implements JsonSerializable
@@ -25,6 +26,7 @@ class Expand extends BlockNode implements JsonSerializable
     use BlockquoteBuilder;
     use BulletListBuilder;
     use CodeblockBuilder;
+    use ExtensionBuilder;
     use HeadingBuilder;
     use MediaGroupBuilder;
     use MediaSingleBuilder;
@@ -40,6 +42,7 @@ class Expand extends BlockNode implements JsonSerializable
         Blockquote::class,
         BulletList::class,
         CodeBlock::class,
+        Extension::class,
         Heading::class,
         MediaGroup::class,
         MediaSingle::class,
@@ -53,7 +56,7 @@ class Expand extends BlockNode implements JsonSerializable
 
     private ?string $title;
 
-    public function __construct(string $title, ?BlockNode $parent = null)
+    public function __construct(?string $title = null, ?BlockNode $parent = null)
     {
         parent::__construct($parent);
         $this->title = $title;
@@ -61,20 +64,11 @@ class Expand extends BlockNode implements JsonSerializable
 
     public static function load(array $data, ?BlockNode $parent = null): self
     {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['title'], $data['attrs']);
+        self::checkNodeData(static::class, $data);
 
-        $node = new self($data['attrs']['title'], $parent);
+        $node = new self($data['attrs']['title'] ?? null, $parent);
 
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
-
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }
@@ -87,7 +81,10 @@ class Expand extends BlockNode implements JsonSerializable
     protected function attrs(): array
     {
         $attrs = parent::attrs();
-        $attrs['title'] = $this->title;
+
+        if (null !== $this->title) {
+            $attrs['title'] = $this->title;
+        }
 
         return $attrs;
     }

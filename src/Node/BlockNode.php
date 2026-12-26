@@ -27,22 +27,7 @@ abstract class BlockNode extends Node
         $node = new $class($parent);
         \assert($node instanceof self);
 
-        // set attributes if defined
-        if (\array_key_exists('attrs', $data)) {
-            foreach ($data['attrs'] as $key => $value) {
-                $node->{$key} = $value;
-            }
-        }
-
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
-
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }
@@ -52,6 +37,9 @@ abstract class BlockNode extends Node
         return $this->content;
     }
 
+    /**
+     * @return $this
+     */
     public function append(Node ...$nodes): self
     {
         foreach ($nodes as $node) {
@@ -65,6 +53,16 @@ abstract class BlockNode extends Node
         }
 
         return $this;
+    }
+
+    protected function loadContent(array $data): void
+    {
+        foreach ($data['content'] ?? [] as $nodeData) {
+            $class = self::getNodeClass($nodeData);
+
+            // the inline nodes have no parent and ignore the second argument
+            $this->append($class::load($nodeData, $this)); // @phpstan-ignore-line
+        }
     }
 
     protected function isAppendAllowed(Node $node): bool

@@ -12,6 +12,6 @@ class ExpandExporter extends HtmlExporter
     public function __construct(Expand $node)
     {
         parent::__construct($node);
-        $this->tags = ['<details class="adf-expand"><summary class="adf-expand-title">'.$node->getTitle().'</summary><div class="adf-expand-body">', '</div></details>'];
+        $this->tags = ['<details class="adf-expand"><summary class="adf-expand-title">'.self::escapeText($node->getTitle()).'</summary><div class="adf-expand-body">', '</div></details>'];
     }
 }

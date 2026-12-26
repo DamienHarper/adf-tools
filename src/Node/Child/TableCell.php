@@ -7,6 +7,7 @@ namespace DH\Adf\Node\Child;
 use DH\Adf\Builder\BlockquoteBuilder;
 use DH\Adf\Builder\BulletListBuilder;
 use DH\Adf\Builder\CodeblockBuilder;
+use DH\Adf\Builder\ExtensionBuilder;
 use DH\Adf\Builder\HeadingBuilder;
 use DH\Adf\Builder\MediaGroupBuilder;
 use DH\Adf\Builder\MediaSingleBuilder;
@@ -27,7 +28,7 @@ use DH\Adf\Node\Block\Paragraph;
 use DH\Adf\Node\Block\Rule;
 use DH\Adf\Node\Block\TaskList;
 use DH\Adf\Node\BlockNode;
-use DH\Adf\Node\Node;
+use DH\Adf\Node\Inline\Extension;
 use JsonSerializable;
 
 /**
@@ -38,6 +39,7 @@ class TableCell extends BlockNode implements JsonSerializable
     use BlockquoteBuilder;
     use BulletListBuilder;
     use CodeblockBuilder;
+    use ExtensionBuilder;
     use HeadingBuilder;
     use MediaGroupBuilder;
     use MediaSingleBuilder;
@@ -52,6 +54,7 @@ class TableCell extends BlockNode implements JsonSerializable
         Blockquote::class,
         BulletList::class,
         CodeBlock::class,
+        Extension::class,
         Heading::class,
         MediaGroup::class,
         MediaSingle::class,
@@ -87,15 +90,7 @@ class TableCell extends BlockNode implements JsonSerializable
             $parent
         );
 
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
-
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }

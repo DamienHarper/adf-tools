@@ -12,6 +12,7 @@ class OrderedListExporter extends HtmlExporter
     public function __construct(OrderedList $node)
     {
         parent::__construct($node);
-        $this->tags = ['<ol>', '</ol>'];
+        $order = $node->getOrder();
+        $this->tags = [null === $order || 1 === $order ? '<ol>' : \sprintf('<ol start="%d">', $order), '</ol>'];
     }
 }

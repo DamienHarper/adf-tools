@@ -19,6 +19,9 @@ class MentionExporter extends HtmlExporter
     {
         \assert($this->node instanceof Mention);
 
-        return $this->tags[0].$this->node->getText().$this->tags[1];
+        // the text of a mention is optional
+        $text = '' !== $this->node->getText() ? $this->node->getText() : '@'.$this->node->getId();
+
+        return $this->tags[0].self::escapeText($text).$this->tags[1];
     }
 }

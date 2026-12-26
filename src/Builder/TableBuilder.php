@@ -10,7 +10,7 @@ trait TableBuilder
 {
     use BuilderInterface;
 
-    public function table(string $layout, bool $isNumberColumnEnabled = false, ?int $width = null, ?string $localId = null): Table
+    public function table(string $layout, bool $isNumberColumnEnabled = false, ?float $width = null, ?string $localId = null): Table
     {
         $block = new Table($layout, $isNumberColumnEnabled, $width, $localId, $this);
         $this->append($block);

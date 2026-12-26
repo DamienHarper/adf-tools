@@ -6,7 +6,6 @@ namespace DH\Adf\Node\Inline;
 
 use DH\Adf\Node\InlineNode;
 use DH\Adf\Node\MarkNode;
-use DH\Adf\Node\Node;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/text
@@ -49,7 +48,7 @@ class Text extends InlineNode
         $args = [];
         if (\array_key_exists('marks', $data)) {
             foreach ($data['marks'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
+                $class = self::getNodeClass($nodeData);
                 $node = $class::load($nodeData);
                 \assert($node instanceof MarkNode);
                 $args[] = $node;

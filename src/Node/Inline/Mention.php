@@ -28,7 +28,7 @@ class Mention extends InlineNode
     private ?string $accessLevel;
     private ?string $userType;
 
-    public function __construct(string $id, string $text, ?string $accessLevel = null, ?string $userType = null)
+    public function __construct(string $id, string $text = '', ?string $accessLevel = null, ?string $userType = null)
     {
         if (null !== $accessLevel && !\in_array($accessLevel, [
             self::ACCESS_LEVEL_NONE,
@@ -57,12 +57,12 @@ class Mention extends InlineNode
 
     public static function load(array $data, ?BlockNode $parent = null): self
     {
-        self::checkNodeData(static::class, $data);
-        self::checkRequiredKeys(['id', 'text'], $data['attrs']);
+        self::checkNodeData(static::class, $data, ['attrs']);
+        self::checkRequiredKeys(['id'], $data['attrs']);
 
         return new self(
             $data['attrs']['id'],
-            $data['attrs']['text'],
+            $data['attrs']['text'] ?? '',
             $data['attrs']['accessLevel'] ?? null,
             $data['attrs']['userType'] ?? null
         );
@@ -97,7 +97,10 @@ class Mention extends InlineNode
     {
         $attrs = parent::attrs();
         $attrs['id'] = $this->id;
-        $attrs['text'] = $this->text;
+
+        if ('' !== $this->text) {
+            $attrs['text'] = $this->text;
+        }
 
         if (null !== $this->accessLevel) {
             $attrs['accessLevel'] = $this->accessLevel;

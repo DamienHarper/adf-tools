@@ -7,7 +7,6 @@ namespace DH\Adf\Node\Block;
 use DH\Adf\Builder\TextBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Inline\Text;
-use DH\Adf\Node\Node;
 use JsonSerializable;
 
 /**
@@ -31,19 +30,11 @@ class CodeBlock extends BlockNode implements JsonSerializable
 
     public static function load(array $data, ?BlockNode $parent = null): self
     {
-        self::checkNodeData(static::class, $data, ['attrs']);
+        self::checkNodeData(static::class, $data);
 
         $node = new self($data['attrs']['language'] ?? null, $parent);
 
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
-
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }

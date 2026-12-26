@@ -22,6 +22,10 @@ class TextColorExporter extends HtmlExporter
     {
         \assert($this->node instanceof TextColor);
 
+        if (!self::isSafeColor($this->node->getColor())) {
+            return $this->text;
+        }
+
         return \sprintf($this->tags[0], $this->node->getColor()).$this->text.$this->tags[1];
     }
 }

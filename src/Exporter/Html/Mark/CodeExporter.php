@@ -15,7 +15,7 @@ class CodeExporter extends HtmlExporter
     {
         parent::__construct($node);
         $this->text = $text;
-        $this->tags = ['<pre>', '</pre>'];
+        $this->tags = ['<code>', '</code>'];
     }
 
     public function export(): string

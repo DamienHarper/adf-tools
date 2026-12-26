@@ -20,6 +20,6 @@ class InlineCardExporter extends HtmlExporter
     {
         \assert($this->node instanceof InlineCard);
 
-        return $this->tags[0].$this->node->getUrl().$this->tags[1];
+        return $this->tags[0].self::escapeText($this->node->getUrl()).$this->tags[1];
     }
 }

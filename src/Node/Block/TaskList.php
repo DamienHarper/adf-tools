@@ -5,39 +5,37 @@ declare(strict_types=1);
 namespace DH\Adf\Node\Block;
 
 use DH\Adf\Builder\TaskItemBuilder;
+use DH\Adf\Builder\TaskListBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Child\TaskItem;
-use DH\Adf\Node\Node;
 use JsonSerializable;
 
 class TaskList extends BlockNode implements JsonSerializable
 {
     use TaskItemBuilder;
+    use TaskListBuilder;
 
     protected string $type = 'taskList';
     protected array $allowedContentTypes = [
         TaskItem::class,
+        self::class,
     ];
 
     private ?string $localId;
 
-    public static function load(array $data, ?BlockNode $parent = null): BlockNode
+    public function __construct(?BlockNode $parent = null, ?string $localId = null)
+    {
+        parent::__construct($parent);
+        $this->localId = $localId;
+    }
+
+    public static function load(array $data, ?BlockNode $parent = null): self
     {
         self::checkNodeData(static::class, $data);
 
-        $node = new self($parent);
+        $node = new self($parent, $data['attrs']['localId'] ?? null);
 
-        $node->localId = $data['attrs']['localId'] ?? null;
-
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
-
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }
@@ -45,5 +43,14 @@ class TaskList extends BlockNode implements JsonSerializable
     public function getLocalId(): ?string
     {
         return $this->localId;
+    }
+
+    protected function attrs(): array
+    {
+        $attrs = parent::attrs();
+        // the ADF schema requires a localId, which can be empty
+        $attrs['localId'] = $this->localId ?? '';
+
+        return $attrs;
     }
 }

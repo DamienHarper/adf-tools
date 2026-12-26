@@ -14,10 +14,10 @@ use InvalidArgumentException;
 class InlineCard extends InlineNode
 {
     protected string $type = 'inlineCard';
-    private ?string $data;
+    private array|string|null $data;
     private ?string $url;
 
-    public function __construct(?string $url = null, ?string $data = null)
+    public function __construct(?string $url = null, array|string|null $data = null)
     {
         if (null === $data && null === $url) {
             throw new InvalidArgumentException('Either data or url must be set.');
@@ -30,12 +30,12 @@ class InlineCard extends InlineNode
 
     public static function load(array $data, ?BlockNode $parent = null): self
     {
-        self::checkNodeData(static::class, $data);
+        self::checkNodeData(static::class, $data, ['attrs']);
 
         return new self($data['attrs']['url'] ?? null, $data['attrs']['data'] ?? null);
     }
 
-    public function getData(): ?string
+    public function getData(): array|string|null
     {
         return $this->data;
     }

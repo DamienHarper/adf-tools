@@ -330,7 +330,7 @@ TXT;
         $exporter->includeMedia();
 
         $expected = <<<'TXT'
-<div class="adf-container"><h1>En-tête #1</h1><p><span style="color: #008da6"><strong>lorem</strong></span> <span style="color: #6554c0">ipsum</span> <span style="color: #4c9aff"><strong>dolor</strong></span> <span style="color: #00b8d9">sit</span> <span style="color: #ffc400"><strong>amet</strong></span></p><p><strong>lorem</strong> <em>ipsum</em> <u>dolor</u> <s>sit</s> <pre>amet</pre></p><p><sub><strong>lorem</strong></sub> <sup><em>ipsum</em></sup></p><ul><li><p>item 1</p></li><li><p>item 2</p><ul><li><p>item 2.1</p></li><li><p>item 2.2</p></li></ul></li><li><p>item 3</p></li></ul><p><a href="https://www.google.fr" title="Google">This is a link!</a></p><h2>En-tête #2</h2><p>lorem ipsum</p><ol><li><p>item 1</p></li><li><p>item 2</p></li><li><p>item 3</p><ol><li><p>item 3.1</p></li><li><p>item 3.2</p></li></ol></li></ol><ul class="adf-task-list" style="list-style-type: none"><li><label><input class="adf-task-checkbox" type="checkbox" disabled >Test Task 1</label></li><li><label><input class="adf-task-checkbox" type="checkbox" disabled checked>Test Task 2</label></li></ul><h3>En-tête #3</h3><p>lorem ipsum</p><p><div class="adf-inline-card">https://github.com</div> </p><div class="adf-mediasingle"><div class="adf-media"><!--{"type":"media","attrs":{"id":"d7174b86-2fb7-4126-991d-0e2fc9f0dac7","type":"file","collection":"","width":483,"height":130}}--><p>Atlassian Media API is not publicly available at the moment.</p></div></div><p>Yo <span class="adf-mention">@Damien Harper</span>, tu peux check ce ticket please <img class="adf-emoji" loading="lazy" src="https://pf-emoji-service--cdn.us-east-1.prod.public.atl-paas.net/standard/a51a7674-8d5d-4495-a2d2-a67c090f5c3b/64x64/1f4a9.png" alt=":poop:" width="20" height="20"> </p><table class="adf-table adf-table-align-start"><tbody><tr><th><p><strong>Col 1</strong></p></th><th><p><strong>Col 2</strong></p></th><th><p><strong>Col 3</strong></p></th></tr><tr><td><p><strong>lorem</strong></p></td><td><p><em>ipsum</em></p></td><td><ul><li><p>item 1</p></li><li><p>item 2</p></li></ul></td></tr><tr><td><p>dolor</p></td><td><p>sit</p></td><td><p><u><span style="color: #00b8d9"><strong>amet</strong></span></u></p></td></tr></tbody></table><hr/><pre class="php"><?php
+<div class="adf-container"><h1>En-tête #1</h1><p><span style="color: #008da6"><strong>lorem</strong></span> <span style="color: #6554c0">ipsum</span> <span style="color: #4c9aff"><strong>dolor</strong></span> <span style="color: #00b8d9">sit</span> <span style="color: #ffc400"><strong>amet</strong></span></p><p><strong>lorem</strong> <em>ipsum</em> <u>dolor</u> <s>sit</s> <code>amet</code></p><p><sub><strong>lorem</strong></sub> <sup><em>ipsum</em></sup></p><ul><li><p>item 1</p></li><li><p>item 2</p><ul><li><p>item 2.1</p></li><li><p>item 2.2</p></li></ul></li><li><p>item 3</p></li></ul><p><a href="https://www.google.fr" title="Google">This is a link!</a></p><h2>En-tête #2</h2><p>lorem ipsum</p><ol><li><p>item 1</p></li><li><p>item 2</p></li><li><p>item 3</p><ol><li><p>item 3.1</p></li><li><p>item 3.2</p></li></ol></li></ol><ul class="adf-task-list" style="list-style-type: none"><li><label><input class="adf-task-checkbox" type="checkbox" disabled >Test Task 1</label></li><li><label><input class="adf-task-checkbox" type="checkbox" disabled checked>Test Task 2</label></li></ul><h3>En-tête #3</h3><p>lorem ipsum</p><p><div class="adf-inline-card">https://github.com</div> </p><div class="adf-mediasingle"><div class="adf-media"><!--{"type":"media","attrs":{"id":"d7174b86-2fb7-4126-991d-0e2fc9f0dac7","type":"file","collection":"","width":483,"height":130}}--><p>Atlassian Media API is not publicly available at the moment.</p></div></div><p>Yo <span class="adf-mention">@Damien Harper</span>, tu peux check ce ticket please <img class="adf-emoji" loading="lazy" src="https://pf-emoji-service--cdn.us-east-1.prod.public.atl-paas.net/standard/a51a7674-8d5d-4495-a2d2-a67c090f5c3b/64x64/1f4a9.png" alt=":poop:" width="20" height="20"> </p><table class="adf-table adf-table-align-start"><tbody><tr><th><p><strong>Col 1</strong></p></th><th><p><strong>Col 2</strong></p></th><th><p><strong>Col 3</strong></p></th></tr><tr><td><p><strong>lorem</strong></p></td><td><p><em>ipsum</em></p></td><td><ul><li><p>item 1</p></li><li><p>item 2</p></li></ul></td></tr><tr><td><p>dolor</p></td><td><p>sit</p></td><td><p><u><span style="color: #00b8d9"><strong>amet</strong></span></u></p></td></tr></tbody></table><hr/><pre class="php">&lt;?php
 
 declare(strict_types=1);
 
@@ -389,7 +389,7 @@ class Document extends BlockNode implements JsonSerializable
     public function jsonSerialize(): array
     {
         $result = parent::jsonSerialize();
-        $result['version'] = $this->version;
+        $result['version'] = $this-&gt;version;
 
         return $result;
     }
@@ -398,5 +398,27 @@ class Document extends BlockNode implements JsonSerializable
 TXT;
 
         self::assertSame($expected, $exporter->export());
+    }
+
+    public function testOrderedListKeepsItsStart(): void
+    {
+        $document = (new Document())->orderedlist(3)->end();
+
+        self::assertSame('<div class="adf-container"><ol start="3"></ol></div>', (new DocumentExporter($document))->export());
+    }
+
+    public function testMediaInsideAPanel(): void
+    {
+        $document = (new Document())
+            ->panel(Panel::INFO)
+            ->append((new MediaSingle('center'))->append(new Media('', Media::TYPE_EXTERNAL, '', null, null, null, null, 'A', 'https://example.com/a.png')))
+            ->end()
+        ;
+
+        self::assertStringNotContainsString('adf-media', (new DocumentExporter($document))->export());
+        self::assertStringContainsString(
+            '<div class="adf-mediasingle"><div class="adf-media"><img src="https://example.com/a.png" alt="A"></div></div>',
+            (new DocumentExporter($document))->includeMedia()->export()
+        );
     }
 }

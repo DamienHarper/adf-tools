@@ -19,6 +19,6 @@ class StatusExporter extends HtmlExporter
     {
         \assert($this->node instanceof Status);
 
-        return $this->tags[0].$this->node->getText().$this->tags[1];
+        return $this->tags[0].self::escapeText($this->node->getText()).$this->tags[1];
     }
 }

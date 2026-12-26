@@ -41,13 +41,7 @@ class PanelExporter extends HtmlExporter
                 break;
         }
 
-        $outputs = [];
-        foreach ($this->node->getContent() as $child) {
-            $class = self::NODE_MAPPING[$child::class];
-            $exporter = new $class($child);
-            $outputs[] = $exporter->export();
-        }
-        $output = implode('', $outputs);
+        $output = $this->exportContent($this->node);
 
         return '<div class="adf-panel adf-panel-'.mb_strtolower($this->node->getPanelType()).'"><div class="adf-panel-icon"><span role="img" aria-label="Panel '.$this->node->getPanelType().'">'.$icon.'</span></div><div class="adf-panel-content">'.$output.'</div></div>';
     }

@@ -22,6 +22,12 @@ Methods:
 ## `DH\Adf\Node\Block\Blockquote` class materializes a [blockquote](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/blockquote/) block node
 Methods:
 - `Blockquote::paragraph()` appends a [paragraph](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/paragraph/) block node
+- `Blockquote::bulletlist()` appends a [bulletList](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/bulletList/) block node
+- `Blockquote::codeblock()` appends a [codeBlock](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/codeBlock/) block node
+- `Blockquote::extension()` appends an `extension` node
+- `Blockquote::mediaGroup()` appends a [mediaGroup](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/mediaGroup/) block node
+- `Blockquote::mediaSingle()` appends a [mediaSingle](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/mediaSingle/) block node
+- `Blockquote::orderedlist()` appends a [orderedList](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/orderedList/) block node
 - `Blockquote::load()` loads and parses an ADF JSON document
 - `Blockquote::end()` closes the current block and returns the parent element
 - `Blockquote::toJson()` serializes the node as a JSON document
@@ -36,6 +42,7 @@ Methods:
 ## `DH\Adf\Node\Block\OrderedList` class materializes a [orderedList](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/orderedList/) block node
 Methods:
 - `OrderedList::item()` appends a [listItem](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/listItem/) child node
+- `OrderedList::getOrder()` returns the number of the first item
 - `OrderedList::load()` loads and parses an ADF JSON document
 - `OrderedList::end()` closes the current block and returns the parent element
 - `OrderedList::toJson()` serializes the node as a JSON document
@@ -70,6 +77,7 @@ Methods:
 - `Expand::paragraph()` appends a [paragraph](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/paragraph/) block node
 - `Expand::rule()` appends a [rule](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/rule/) block node
 - `Expand::table()` appends a [table](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/table/) block node
+- `Expand::extension()` appends an `extension` node
 - `Expand::load()` loads and parses an ADF JSON document
 - `Expand::end()` closes the current block and returns the parent element
 - `Expand::toJson()` serializes the node as a JSON document
@@ -113,6 +121,11 @@ Methods:
 - `Panel::heading()` appends a [heading](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/heading/) block node
 - `Panel::orderedlist()` appends a [orderedList](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/orderedList/) block node
 - `Panel::paragraph()` appends a [paragraph](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/paragraph/) block node
+- `Panel::codeblock()` appends a [codeBlock](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/codeBlock/) block node
+- `Panel::extension()` appends an `extension` node
+- `Panel::mediaGroup()` appends a [mediaGroup](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/mediaGroup/) block node
+- `Panel::mediaSingle()` appends a [mediaSingle](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/mediaSingle/) block node
+- `Panel::rule()` appends a [rule](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/rule/) block node
 - `Panel::load()` loads and parses an ADF JSON document
 - `Panel::end()` closes the current block and returns the parent element
 - `Panel::toJson()` serializes the node as a JSON document
@@ -125,6 +138,7 @@ Methods:
 - `Paragraph::heading()` appends a [heading](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/heading/) block node
 - `Paragraph::orderedlist()` appends a [orderedList](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/orderedList/) block node
 - `Paragraph::paragraph()` appends a [paragraph](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/paragraph/) block node
+- `Paragraph::inlineCard()` appends a [inlineCard](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/inlineCard/) inline node
 - `Paragraph::load()` loads and parses an ADF JSON document
 - `Paragraph::end()` closes the current block and returns the parent element
 - `Paragraph::toJson()` serializes the node as a JSON document
@@ -185,6 +199,7 @@ Methods:
 - `TableCell::panel()` appends a [panel](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/panel/) block node
 - `TableCell::paragraph()` appends a [paragraph](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/paragraph/) block node
 - `TableCell::rule()` appends a [rule](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/rule/) block node
+- `TableCell::extension()` appends an `extension` node
 - `TableCell::load()` loads and parses an ADF JSON document
 - `TableCell::end()` closes the current block and returns the parent element
 - `TableCell::toJson()` serializes the node as a JSON document
@@ -200,6 +215,8 @@ Methods:
 - `ListItem::paragraph()` appends a [paragraph](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/paragraph/) block node
 - `ListItem::codeblock()` appends a [codeBlock](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/codeBlock/) block node
 - `ListItem::mediaSingle()` appends a [mediaSingle](https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/mediaSingle/) block node
+- `ListItem::extension()` appends an `extension` node
+- `ListItem::tasklist()` appends a `taskList` block node
 - `ListItem::load()` loads and parses an ADF JSON document
 - `ListItem::end()` closes the current block and returns the parent element
 - `ListItem::toJson()` serializes the node as a JSON document

@@ -12,6 +12,6 @@ class CodeBlockExporter extends HtmlExporter
     public function __construct(CodeBlock $node)
     {
         parent::__construct($node);
-        $this->tags = ['<pre class="'.$node->getLanguage().'">', '</pre>'];
+        $this->tags = ['<pre class="'.self::escapeAttribute($node->getLanguage()).'">', '</pre>'];
     }
 }

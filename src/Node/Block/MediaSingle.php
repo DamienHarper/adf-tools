@@ -7,7 +7,6 @@ namespace DH\Adf\Node\Block;
 use DH\Adf\Builder\MediaBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Child\Media;
-use DH\Adf\Node\Node;
 use InvalidArgumentException;
 use JsonSerializable;
 
@@ -67,15 +66,7 @@ class MediaSingle extends BlockNode implements JsonSerializable
             $parent
         );
 
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
-
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }
