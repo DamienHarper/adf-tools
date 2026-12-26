@@ -98,6 +98,17 @@ jobs:
           name: php-${{ matrix.php }}-coverage
           path: coverage.xml
 
+  # The check required by the protection of the main branch: its name does not depend on the matrix
+  ci:
+    name: Build & Tests
+    runs-on: ubuntu-latest
+    needs: [ code_style_composer_checks, tests ]
+    if: always()
+
+    steps:
+      - name: Check the results
+        run: test "${{ needs.code_style_composer_checks.result }}" = success && test "${{ needs.tests.result }}" = success
+
   upload_coverage:
     name: Upload coverage to Codecov
     runs-on: ubuntu-latest
