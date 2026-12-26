@@ -1,85 +1,122 @@
 name: adf-tools 1.x CI
 
 on:
-    push:
-        branches: [ main ]
-    pull_request:
-        branches: [ main ]
+  pull_request:
+    branches:
+      - main
+      - 1.x
+  push:
+    branches:
+      - main
+      - 1.x
+
+permissions:
+  contents: read
 
 jobs:
-    ci:
-        name: Build & Tests
-        runs-on: ubuntu-latest
 
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v4
+  code_style_composer_checks:
+    name: Runs PHP-CS-Fixer and PHPStan, and validates composer.json
+    runs-on: ubuntu-latest
 
-            - name: Setup PHP
-              uses: shivammathur/setup-php@v2
-              with:
-                  php-version: 8.1
-                  extensions: composer:v2, flex, pcov
-                  coverage: pcov
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - name: Cache Composer packages
-              id: composer-cache
-              uses: actions/cache@v4
-              with:
-                  path: vendor
-                  key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
-                  restore-keys: |
-                      ${{ runner.os }}-php-
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          # the minimum version, so that PHP-CS-Fixer never writes a function added since (see #26)
+          php-version: '8.1'
+          extensions: composer:v2
 
-            - name: Install vendors
-              run: composer install --no-progress --ansi --no-scripts
+      - name: Validate composer
+        run: composer validate --strict --no-check-lock
 
-            - name: Install PHPStan
-              run: composer install --no-progress --ansi --working-dir=tools/phpstan
+      - name: Install dependencies
+        run: composer update --no-progress --ansi
 
-            - name: Install PHP-CS-Fixer
-              run: composer install --no-progress --ansi --working-dir=tools/php-cs-fixer
+      - name: Install PHP-CS-Fixer
+        run: composer install --no-progress --ansi --working-dir=tools/php-cs-fixer
 
-            - name: Validate composer
-              run: composer validate --no-check-lock
+      - name: Run PHP-CS-Fixer
+        run: composer cs-check
 
-            - name: Run PHP-CS-Fixer
-              run: composer cs-check
+      - name: Install PHPStan
+        run: composer install --no-progress --ansi --working-dir=tools/phpstan
 
-            - name: Run PHPStan
-              run: composer phpstan
+      - name: Run PHPStan
+        run: composer phpstan
 
-            - name: Run PHPUnit tests
-              run: |
-                  RAW_CODECOV_REPORT="php-coverage"
-                  echo "CODECOV_REPORT=$(echo $RAW_CODECOV_REPORT | sed 's/\.\*//')" >> $GITHUB_ENV
-                  vendor/bin/phpunit -c phpunit.xml --coverage-clover=coverage.xml
+  tests:
+    name: Tests PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    needs: [ code_style_composer_checks ]
 
-            - name: Upload coverage file
-              uses: actions/upload-artifact@v4
-              with:
-                  name: ${{ env.CODECOV_REPORT }}
-                  path: coverage.xml
+    strategy:
+      matrix:
+        php:
+          - '8.1'
+          - '8.2'
+          - '8.3'
+          - '8.4'
+          - '8.5'
+          - '8.6'
+      fail-fast: false
 
-    upload_coverage:
-        name: "Upload coverage to Codecov"
-        runs-on: "ubuntu-latest"
-        needs:
-            - ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-        steps:
-            - name: "Checkout"
-              uses: actions/checkout@v4
-              with:
-                  fetch-depth: 2
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: composer:v2, pcov
+          coverage: pcov
 
-            - name: "Download coverage files"
-              uses: actions/download-artifact@v4
-              with:
-                  path: "reports"
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
-            - name: "Upload to Codecov"
-              uses: codecov/codecov-action@v4
-              with:
-                  directory: reports
-                  token: ${{ env.CODECOV_TOKEN }}
+      - name: Cache dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ matrix.php }}-composer-${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ matrix.php }}-composer-
+
+      - name: Install dependencies
+        run: composer update --no-progress --ansi
+
+      - name: Run tests
+        run: vendor/bin/phpunit -c phpunit.xml --coverage-clover=coverage.xml
+
+      - name: Upload coverage file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: php-${{ matrix.php }}-coverage
+          path: coverage.xml
+
+  upload_coverage:
+    name: Upload coverage to Codecov
+    runs-on: ubuntu-latest
+    needs:
+      - tests
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Download coverage files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: reports
+
+      - name: Upload to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          directory: reports
+          token: ${{ env.CODECOV_TOKEN }}
