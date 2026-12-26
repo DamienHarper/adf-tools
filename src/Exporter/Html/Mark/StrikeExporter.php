@@ -9,12 +9,9 @@ use DH\Adf\Node\Mark\Strike;
 
 class StrikeExporter extends HtmlExporter
 {
-    private string $text;
-
-    public function __construct(Strike $node, string $text)
+    public function __construct(Strike $node, private readonly string $text)
     {
         parent::__construct($node);
-        $this->text = $text;
         $this->tags = ['<s>', '</s>'];
     }
 

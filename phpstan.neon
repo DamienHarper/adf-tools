@@ -1,10 +1,16 @@
+# Errors of the 1.x code at level max, until its rewrite for 2.0
+includes:
+    - phpstan-baseline.neon
+
 parameters:
     level: max
-    inferPrivatePropertyTypeFromConstructor: true
-    checkMissingIterableValueType: false
-    checkGenericClassInNonGenericObjectType: false
+    treatPhpDocTypesAsCertain: false
 
-    ignoreErrors:
-        # false positives
-        - '~Class DH\\Adf\\.* constructor invoked with \d parameters?, .* required\.~'
-        - '~Parameter \#1 \$.* of class DH\\Adf\\.* constructor expects .*, DH\\Adf\\Node\\(Block|Inline)Node(\|null)? given\.~'
+    type_coverage:
+        return_type: 100
+        param_type: 100
+        property_type: 100
+        constant: 100
+
+    paths:
+        - src

@@ -135,7 +135,7 @@ abstract class HtmlExporter implements ExporterInterface
      *
      * @see https://unpkg.com/@atlaskit/adf-schema/dist/esm/utils/is-safe-url.js
      */
-    private const SAFE_URL_SCHEMES = [
+    private const array SAFE_URL_SCHEMES = [
         'http', 'https', 'ftp', 'ftps', 'gopher', 'integrity', 'file', 'smb', 'dynamicsnav', 'jamfselfservice', 'mailto',
         'skype', 'callto', 'facetime', 'git', 'irc', 'irc6', 'news', 'nntp', 'feed', 'cvs', 'svn', 'mvn', 'ssh', 'scp',
         'sftp', 'itms', 'notes', 'hipchat', 'sourcetree', 'urn', 'tel', 'xmpp', 'telnet', 'vnc', 'rdp', 'whatsapp',

@@ -16,7 +16,6 @@ use DH\Adf\Builder\RuleBuilder;
 use DH\Adf\Builder\TaskListBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Inline\Extension;
-use InvalidArgumentException;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/panel
@@ -71,7 +70,7 @@ class Panel extends BlockNode
             self::TIP,
             self::CUSTOM,
         ], true)) {
-            throw new InvalidArgumentException('Invalid panel type');
+            throw new \InvalidArgumentException('Invalid panel type');
         }
 
         parent::__construct($parent);

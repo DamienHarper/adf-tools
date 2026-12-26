@@ -12,12 +12,10 @@ use DH\Adf\Node\MarkNode;
 class TextColor extends MarkNode
 {
     protected string $type = 'textColor';
-    private string $color = 'black';
 
-    public function __construct(string $color = 'black')
-    {
-        $this->color = $color;
-    }
+    public function __construct(
+        private readonly string $color = 'black',
+    ) {}
 
     public static function load(array $data): self
     {

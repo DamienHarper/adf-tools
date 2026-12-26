@@ -7,7 +7,6 @@ namespace DH\Adf\Node\Block;
 use DH\Adf\Builder\TableRowBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Child\TableRow;
-use InvalidArgumentException;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/table
@@ -28,10 +27,10 @@ class Table extends BlockNode
     protected array $allowedContentTypes = [
         TableRow::class,
     ];
-    private string $layout = 'default';
-    private bool $isNumberColumnEnabled = false;
+    private string $layout;
+    private bool $isNumberColumnEnabled;
     private ?string $localId;
-    private ?float $width = null;
+    private ?float $width;
 
     public function __construct(string $layout = self::LAYOUT_DEFAULT, bool $isNumberColumnEnabled = false, ?float $width = null, ?string $localId = null, ?BlockNode $parent = null)
     {
@@ -43,7 +42,7 @@ class Table extends BlockNode
             self::LAYOUT_CENTER,
             self::LAYOUT_END,
         ], true)) {
-            throw new InvalidArgumentException(\sprintf('Invalid layout "%s"', $layout));
+            throw new \InvalidArgumentException(\sprintf('Invalid layout "%s"', $layout));
         }
 
         parent::__construct($parent);

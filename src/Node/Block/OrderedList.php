@@ -7,12 +7,11 @@ namespace DH\Adf\Node\Block;
 use DH\Adf\Builder\OrderedListBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Child\ListItem;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/orderedList
  */
-class OrderedList extends BlockNode implements JsonSerializable
+class OrderedList extends BlockNode implements \JsonSerializable
 {
     use OrderedListBuilder;
 
@@ -20,12 +19,10 @@ class OrderedList extends BlockNode implements JsonSerializable
     protected array $allowedContentTypes = [
         ListItem::class,
     ];
-    private ?int $order;
 
-    public function __construct(?int $order = null, ?BlockNode $parent = null)
+    public function __construct(private ?int $order = null, ?BlockNode $parent = null)
     {
         parent::__construct($parent);
-        $this->order = $order;
     }
 
     public static function load(array $data, ?BlockNode $parent = null): self

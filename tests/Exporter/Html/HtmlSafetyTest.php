@@ -8,24 +8,27 @@ use DH\Adf\Exporter\Html\Block\DocumentExporter;
 use DH\Adf\Node\Block\Document;
 use DH\Adf\Node\Block\MediaSingle;
 use DH\Adf\Node\Child\Media;
+use DH\Adf\Node\Node;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The content of a document comes from the users of Jira or Confluence: none of it can be trusted in a page.
  *
  * @internal
- *
- * @small
  */
+#[Small]
 final class HtmlSafetyTest extends TestCase
 {
-    private const PAYLOAD = '"><script>alert(1)</script>';
+    private const string PAYLOAD = '"><script>alert(1)</script>';
 
     public function testTextIsEscaped(): void
     {
-        $document = (new Document())->paragraph()->text('a < b && "c" '.self::PAYLOAD)->end();
+        $document = new Document()->paragraph()->text('a < b && "c" '.self::PAYLOAD)->end();
+        $this->assertInstanceOf(Node::class, $document);
 
-        self::assertSame('<p>a &lt; b &amp;&amp; "c" "&gt;&lt;script&gt;alert(1)&lt;/script&gt;</p>', $this->export($document));
+        $this->assertSame('<p>a &lt; b &amp;&amp; "c" "&gt;&lt;script&gt;alert(1)&lt;/script&gt;</p>', $this->export($document));
     }
 
     public function testMarkedTextIsEscapedOnce(): void
@@ -34,25 +37,24 @@ final class HtmlSafetyTest extends TestCase
             ['type' => 'text', 'text' => 'a & b', 'marks' => [['type' => 'strong'], ['type' => 'em']]],
         ]]]]);
 
-        self::assertSame('<p><em><strong>a &amp; b</strong></em></p>', $this->export($document));
+        $this->assertSame('<p><em><strong>a &amp; b</strong></em></p>', $this->export($document));
     }
 
     public function testInvalidUtf8IsNotLost(): void
     {
-        $document = (new Document())->paragraph()->text("caf\xE9 noir")->end();
+        $document = new Document()->paragraph()->text("caf\xE9 noir")->end();
+        $this->assertInstanceOf(Node::class, $document);
 
-        self::assertSame("<p>caf\u{FFFD} noir</p>", $this->export($document));
+        $this->assertSame("<p>caf\u{FFFD} noir</p>", $this->export($document));
     }
 
-    /**
-     * @dataProvider provideEveryUserValueIsEscapedCases
-     */
+    #[DataProvider('provideEveryUserValueIsEscapedCases')]
     public function testEveryUserValueIsEscaped(array $node): void
     {
         $html = $this->export(Document::load(['type' => 'doc', 'content' => [$node]]));
 
-        self::assertStringNotContainsString('<script', $html);
-        self::assertStringNotContainsString('"">', $html);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('"">', $html);
     }
 
     public static function provideEveryUserValueIsEscapedCases(): iterable
@@ -92,14 +94,13 @@ final class HtmlSafetyTest extends TestCase
         ]]];
     }
 
-    /**
-     * @dataProvider provideUnsafeLinkIsNotExportedCases
-     */
+    #[DataProvider('provideUnsafeLinkIsNotExportedCases')]
     public function testUnsafeLinkIsNotExported(string $url): void
     {
-        $document = (new Document())->paragraph()->link('click', $url)->end();
+        $document = new Document()->paragraph()->link('click', $url)->end();
+        $this->assertInstanceOf(Node::class, $document);
 
-        self::assertSame('<p>click</p>', $this->export($document));
+        $this->assertSame('<p>click</p>', $this->export($document));
     }
 
     public static function provideUnsafeLinkIsNotExportedCases(): iterable
@@ -119,14 +120,13 @@ final class HtmlSafetyTest extends TestCase
         yield ['vbscript:msgbox(1)'];
     }
 
-    /**
-     * @dataProvider provideSafeLinkIsExportedCases
-     */
+    #[DataProvider('provideSafeLinkIsExportedCases')]
     public function testSafeLinkIsExported(string $url, string $href): void
     {
-        $document = (new Document())->paragraph()->link('click', $url)->end();
+        $document = new Document()->paragraph()->link('click', $url)->end();
+        $this->assertInstanceOf(Node::class, $document);
 
-        self::assertSame('<p><a href="'.$href.'" title="">click</a></p>', $this->export($document));
+        $this->assertSame('<p><a href="'.$href.'" title="">click</a></p>', $this->export($document));
     }
 
     public static function provideSafeLinkIsExportedCases(): iterable
@@ -142,19 +142,18 @@ final class HtmlSafetyTest extends TestCase
 
     public function testUnsafeExternalMediaIsNotAnImage(): void
     {
-        $document = (new Document())->append((new MediaSingle('center'))->append(new Media('', Media::TYPE_EXTERNAL, '', null, null, null, null, null, 'javascript:alert(1)')));
+        $document = new Document()->append(new MediaSingle('center')->append(new Media('', Media::TYPE_EXTERNAL, '', null, null, null, null, null, 'javascript:alert(1)')));
 
-        self::assertStringNotContainsString('<img', $this->export($document));
+        $this->assertStringNotContainsString('<img', $this->export($document));
     }
 
-    /**
-     * @dataProvider provideColorsCases
-     */
+    #[DataProvider('provideColorsCases')]
     public function testColors(string $color, bool $kept): void
     {
-        $document = (new Document())->paragraph()->color('x', $color)->end();
+        $document = new Document()->paragraph()->color('x', $color)->end();
+        $this->assertInstanceOf(Node::class, $document);
 
-        self::assertSame($kept ? '<p><span style="color: '.$color.'">x</span></p>' : '<p>x</p>', $this->export($document));
+        $this->assertSame($kept ? '<p><span style="color: '.$color.'">x</span></p>' : '<p>x</p>', $this->export($document));
     }
 
     public static function provideColorsCases(): iterable
@@ -174,10 +173,10 @@ final class HtmlSafetyTest extends TestCase
 
     private function export(Document $document): string
     {
-        $html = (new DocumentExporter($document))->includeMedia()->export();
+        $html = new DocumentExporter($document)->includeMedia()->export();
         $prefix = '<div class="adf-container">';
 
-        self::assertStringStartsWith($prefix, $html);
+        $this->assertStringStartsWith($prefix, $html);
 
         return mb_substr($html, mb_strlen($prefix), -mb_strlen('</div>'));
     }

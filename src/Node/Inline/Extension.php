@@ -9,25 +9,14 @@ use DH\Adf\Node\InlineNode;
 class Extension extends InlineNode
 {
     protected string $type = 'extension';
-    private ?string $layout;
-    private string $extensionType;
-    private string $extensionKey;
-    private array $parameters;
-    private ?string $localId;
 
     public function __construct(
-        ?string $layout,
-        string $extensionType,
-        string $extensionKey,
-        array $parameters,
-        ?string $localId = null
-    ) {
-        $this->layout = $layout;
-        $this->extensionType = $extensionType;
-        $this->extensionKey = $extensionKey;
-        $this->parameters = $parameters;
-        $this->localId = $localId;
-    }
+        private readonly ?string $layout,
+        private readonly string $extensionType,
+        private readonly string $extensionKey,
+        private readonly array $parameters,
+        private readonly ?string $localId = null,
+    ) {}
 
     public static function load(array $data): self
     {

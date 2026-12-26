@@ -13,7 +13,7 @@ use DH\Adf\Node\MarkNode;
 class Text extends InlineNode
 {
     protected string $type = 'text';
-    private string $text;
+    private readonly string $text;
     private array $marks = [];
 
     public function __construct(string $text, MarkNode ...$marks)

@@ -19,9 +19,8 @@ use DH\Adf\Builder\TableBuilder;
 use DH\Adf\Builder\TaskListBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Inline\Extension;
-use JsonSerializable;
 
-class Expand extends BlockNode implements JsonSerializable
+class Expand extends BlockNode implements \JsonSerializable
 {
     use BlockquoteBuilder;
     use BulletListBuilder;
@@ -54,12 +53,9 @@ class Expand extends BlockNode implements JsonSerializable
         TaskList::class,
     ];
 
-    private ?string $title;
-
-    public function __construct(?string $title = null, ?BlockNode $parent = null)
+    public function __construct(private ?string $title = null, ?BlockNode $parent = null)
     {
         parent::__construct($parent);
-        $this->title = $title;
     }
 
     public static function load(array $data, ?BlockNode $parent = null): self

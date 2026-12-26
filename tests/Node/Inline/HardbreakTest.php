@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Inline;
 
 use DH\Adf\Node\Inline\Hardbreak;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class HardbreakTest extends TestCase
 {
     public function testHardbreak(): void
@@ -19,7 +19,7 @@ final class HardbreakTest extends TestCase
         $hardbreak = new Hardbreak();
         $doc = $hardbreak->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'hardBreak',
         ]));
     }

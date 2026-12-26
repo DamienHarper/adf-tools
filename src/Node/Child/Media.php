@@ -6,7 +6,6 @@ namespace DH\Adf\Node\Child;
 
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Node;
-use InvalidArgumentException;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/media
@@ -18,23 +17,23 @@ class Media extends Node
     public const TYPE_EXTERNAL = 'external';
 
     protected string $type = 'media';
-    private string $id;
-    private string $mediaType;
-    private string $collection;
-    private ?string $occurrenceKey;
-    private ?string $alt;
-    private ?float $width;
-    private ?float $height;
-    private ?string $url;
+    private readonly string $id;
+    private readonly string $mediaType;
+    private readonly string $collection;
+    private readonly ?string $occurrenceKey;
+    private readonly ?string $alt;
+    private readonly ?float $width;
+    private readonly ?float $height;
+    private readonly ?string $url;
 
     public function __construct(string $id, string $mediaType, string $collection, ?float $width = null, ?float $height = null, ?string $occurrenceKey = null, ?BlockNode $parent = null, ?string $alt = null, ?string $url = null)
     {
         if (!\in_array($mediaType, [self::TYPE_FILE, self::TYPE_LINK, self::TYPE_EXTERNAL], true)) {
-            throw new InvalidArgumentException('Invalid media type');
+            throw new \InvalidArgumentException('Invalid media type');
         }
 
         if (self::TYPE_EXTERNAL === $mediaType && null === $url) {
-            throw new InvalidArgumentException('An external media needs a URL');
+            throw new \InvalidArgumentException('An external media needs a URL');
         }
 
         parent::__construct($parent);

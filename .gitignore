@@ -5,5 +5,10 @@ tests/coverage/
 .php_cs.cache
 .php-cs-fixer.cache
 .phpunit.result.cache
+.phpunit.cache/
 composer.lock
-*.sqlite
+
+# Local Claude Code customizations (machine-specific)
+.claude/agents/
+.claude/hooks/
+.claude/worktrees/

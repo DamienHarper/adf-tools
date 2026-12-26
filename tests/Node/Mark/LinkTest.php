@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Mark;
 
 use DH\Adf\Node\Mark\Link;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class LinkTest extends TestCase
 {
     public function testLink(): void
@@ -19,7 +19,7 @@ final class LinkTest extends TestCase
         $link = new Link('https://example.com');
         $doc = $link->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'link',
             'attrs' => [
                 'href' => 'https://example.com',
@@ -32,7 +32,7 @@ final class LinkTest extends TestCase
         $link = new Link('https://example.com', 'a title');
         $doc = $link->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'link',
             'attrs' => [
                 'href' => 'https://example.com',
@@ -46,7 +46,7 @@ final class LinkTest extends TestCase
         $link = new Link('https://example.com', null, 'linkId');
         $doc = $link->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'link',
             'attrs' => [
                 'href' => 'https://example.com',
@@ -60,7 +60,7 @@ final class LinkTest extends TestCase
         $link = new Link('https://example.com', null, null, 'linkCollectionId');
         $doc = $link->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'link',
             'attrs' => [
                 'href' => 'https://example.com',
@@ -74,7 +74,7 @@ final class LinkTest extends TestCase
         $link = new Link('https://example.com', null, null, null, 'linkOccurrenceKey');
         $doc = $link->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'link',
             'attrs' => [
                 'href' => 'https://example.com',

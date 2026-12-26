@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node;
 
 use DH\Adf\Node\Block\Document;
-use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -14,19 +15,16 @@ use PHPUnit\Framework\TestCase;
  * @see https://unpkg.com/@atlaskit/adf-schema/dist/json-schema/v1/full.json
  *
  * @internal
- *
- * @small
  */
+#[Small]
 final class LoadTest extends TestCase
 {
-    /**
-     * @dataProvider provideRoundTripCases
-     */
+    #[DataProvider('provideRoundTripCases')]
     public function testRoundTrip(array $node): void
     {
         $data = ['type' => 'doc', 'content' => [$node], 'version' => 1];
 
-        self::assertJsonStringEqualsJsonString(json_encode($data), Document::load($data)->toJson());
+        $this->assertJsonStringEqualsJsonString(json_encode($data), Document::load($data)->toJson());
     }
 
     public static function provideRoundTripCases(): iterable
@@ -89,7 +87,7 @@ final class LoadTest extends TestCase
             ['type' => 'table', 'attrs' => ['layout' => 'wide'], 'content' => []],
         ]]);
 
-        self::assertJsonStringEqualsJsonString(json_encode([
+        $this->assertJsonStringEqualsJsonString(json_encode([
             'type' => 'doc',
             'content' => [
                 ['type' => 'table', 'attrs' => ['layout' => 'default', 'isNumberColumnEnabled' => false], 'content' => []],
@@ -107,15 +105,12 @@ final class LoadTest extends TestCase
             ]],
         ]]);
 
-        self::assertJsonStringEqualsJsonString(
-            '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"hardBreak"}]}],"version":1}',
-            $document->toJson()
-        );
+        $this->assertJsonStringEqualsJsonString('{"type":"doc","content":[{"type":"paragraph","content":[{"type":"hardBreak"}]}],"version":1}', $document->toJson());
     }
 
     public function testUnsupportedNodeType(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Unsupported node type "layoutSection".');
 
         Document::load(['type' => 'doc', 'content' => [['type' => 'layoutSection', 'content' => []]]]);
@@ -123,7 +118,7 @@ final class LoadTest extends TestCase
 
     public function testUnsupportedMarkType(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Unsupported node type "backgroundColor".');
 
         Document::load(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
@@ -133,7 +128,7 @@ final class LoadTest extends TestCase
 
     public function testExternalMediaNeedsAUrl(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
         Document::load(['type' => 'doc', 'content' => [['type' => 'mediaSingle', 'attrs' => ['layout' => 'center'], 'content' => [
             ['type' => 'media', 'attrs' => ['type' => 'external']],

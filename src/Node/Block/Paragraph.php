@@ -10,12 +10,11 @@ use DH\Adf\Builder\TextBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Inline\InlineCard;
 use DH\Adf\Node\InlineNode;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/paragraph
  */
-class Paragraph extends BlockNode implements JsonSerializable
+class Paragraph extends BlockNode implements \JsonSerializable
 {
     use ExtensionBuilder;
     use InlineNodeBuilder;

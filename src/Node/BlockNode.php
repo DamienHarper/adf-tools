@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node;
 
-use InvalidArgumentException;
-
 abstract class BlockNode extends Node
 {
     protected array $allowedContentTypes = [];
@@ -46,7 +44,7 @@ abstract class BlockNode extends Node
             if ($this->isAppendAllowed($node)) {
                 $this->content[] = $node;
             } else {
-                throw new InvalidArgumentException(
+                throw new \InvalidArgumentException(
                     \sprintf('Invalid content type "%s" for block node "%s".', $node->getType(), $this->getType())
                 );
             }
@@ -67,12 +65,6 @@ abstract class BlockNode extends Node
 
     protected function isAppendAllowed(Node $node): bool
     {
-        foreach ($this->allowedContentTypes as $allowedContentType) {
-            if ($node instanceof $allowedContentType) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->allowedContentTypes, static fn ($allowedContentType): bool => $node instanceof $allowedContentType);
     }
 }

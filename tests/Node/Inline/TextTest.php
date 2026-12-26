@@ -7,13 +7,13 @@ namespace DH\Adf\Tests\Node\Inline;
 use DH\Adf\Node\Inline\Text;
 use DH\Adf\Node\Mark\Em;
 use DH\Adf\Node\Mark\Strike;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class TextTest extends TestCase
 {
     public function testSupportsASingleMark(): void
@@ -21,7 +21,7 @@ final class TextTest extends TestCase
         $text = new Text('some text', new Em());
         $doc = $text->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'text',
             'text' => 'some text',
             'marks' => [
@@ -37,7 +37,7 @@ final class TextTest extends TestCase
         $text = new Text('some text', new Em(), new Strike());
         $doc = $text->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'text',
             'text' => 'some text',
             'marks' => [

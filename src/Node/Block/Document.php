@@ -20,17 +20,16 @@ use DH\Adf\Builder\TableBuilder;
 use DH\Adf\Builder\TaskListBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Inline\Extension;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/#root-block-node
  */
-class Document extends BlockNode implements JsonSerializable
+class Document extends BlockNode implements \JsonSerializable
 {
     use BlockquoteBuilder;
     use BulletListBuilder;
-    use TaskListBuilder;
     use CodeblockBuilder;
+    use ExpandBuilder;
     use ExtensionBuilder;
     use HeadingBuilder;
     use MediaGroupBuilder;
@@ -40,7 +39,7 @@ class Document extends BlockNode implements JsonSerializable
     use ParagraphBuilder;
     use RuleBuilder;
     use TableBuilder;
-    use ExpandBuilder;
+    use TaskListBuilder;
 
     protected string $type = 'doc';
     protected array $allowedContentTypes = [

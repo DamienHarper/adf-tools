@@ -15,19 +15,18 @@ use DH\Adf\Node\Mark\Strong;
 use DH\Adf\Node\Mark\Subsup;
 use DH\Adf\Node\Mark\TextColor;
 use DH\Adf\Node\Mark\Underline;
-use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class DirectAppendTest extends TestCase
 {
     public function testDocumentWithEmptyParagraph(): void
     {
-        $document = (new Document())
+        $document = new Document()
             ->append(
                 new Paragraph()
             )
@@ -35,7 +34,7 @@ final class DirectAppendTest extends TestCase
 
         $doc = json_encode($document);
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'version' => 1,
             'type' => 'doc',
             'content' => [
@@ -49,9 +48,9 @@ final class DirectAppendTest extends TestCase
 
     public function testDocumentWithTextInParagraph(): void
     {
-        $document = (new Document())
+        $document = new Document()
             ->append(
-                (new Paragraph())
+                new Paragraph()
                     ->append(
                         new Text('Luke, ', new TextColor('red')),
                         new Text('may '),
@@ -69,7 +68,7 @@ final class DirectAppendTest extends TestCase
 
         $doc = json_encode($document);
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'version' => 1,
             'type' => 'doc',
             'content' => [
@@ -176,12 +175,12 @@ final class DirectAppendTest extends TestCase
 
     public function testIllegalAppend(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid content type "panel" for block node "paragraph".');
 
-        (new Document())
+        new Document()
             ->append(
-                (new Paragraph())
+                new Paragraph()
                     ->append(new Panel())
             )
         ;

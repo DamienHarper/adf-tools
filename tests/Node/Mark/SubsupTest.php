@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Mark;
 
 use DH\Adf\Node\Mark\Subsup;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class SubsupTest extends TestCase
 {
     public function testSub(): void
@@ -19,7 +19,7 @@ final class SubsupTest extends TestCase
         $block = new Subsup('sub');
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'subsup',
             'attrs' => [
                 'type' => 'sub',
@@ -32,7 +32,7 @@ final class SubsupTest extends TestCase
         $block = new Subsup('sup');
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'subsup',
             'attrs' => [
                 'type' => 'sup',
@@ -42,7 +42,7 @@ final class SubsupTest extends TestCase
         $block = new Subsup();
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'subsup',
             'attrs' => [
                 'type' => 'sup',

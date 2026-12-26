@@ -8,26 +8,23 @@ use DH\Adf\Builder\HeadingBuilder;
 use DH\Adf\Builder\TextBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\InlineNode;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/heading
  */
-class Heading extends BlockNode implements JsonSerializable
+class Heading extends BlockNode implements \JsonSerializable
 {
-    use TextBuilder;
     use HeadingBuilder;
+    use TextBuilder;
 
     protected string $type = 'heading';
     protected array $allowedContentTypes = [
         InlineNode::class,
     ];
-    private int $level;
 
-    public function __construct(int $level, ?BlockNode $parent = null)
+    public function __construct(private int $level, ?BlockNode $parent = null)
     {
         parent::__construct($parent);
-        $this->level = $level;
     }
 
     public static function load(array $data, ?BlockNode $parent = null): self

@@ -5,28 +5,27 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Inline;
 
 use DH\Adf\Node\Inline\Mention;
-use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class MentionTest extends TestCase
 {
     public function testInvalidAccessLevel(): void
     {
-        self::expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
-        $doc = (new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', 'wow'))->toJson();
+        new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', 'wow')->toJson();
     }
 
     public function testInvalidUserType(): void
     {
-        self::expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
-        $doc = (new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', null, 'wow'))->toJson();
+        new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', null, 'wow')->toJson();
     }
 
     public function testMention(): void
@@ -34,7 +33,7 @@ final class MentionTest extends TestCase
         $block = new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador');
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'mention',
             'attrs' => [
                 'id' => 'ABCDE-ABCDE-ABCDE-ABCDE',
@@ -48,7 +47,7 @@ final class MentionTest extends TestCase
         $block = new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', null, Mention::USER_TYPE_APP);
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'mention',
             'attrs' => [
                 'id' => 'ABCDE-ABCDE-ABCDE-ABCDE',
@@ -63,7 +62,7 @@ final class MentionTest extends TestCase
         $block = new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', Mention::ACCESS_LEVEL_APPLICATION);
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'mention',
             'attrs' => [
                 'id' => 'ABCDE-ABCDE-ABCDE-ABCDE',

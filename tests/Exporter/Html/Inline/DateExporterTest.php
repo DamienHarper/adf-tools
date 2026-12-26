@@ -6,13 +6,14 @@ namespace DH\Adf\Tests\Exporter\Html\Inline;
 
 use DH\Adf\Exporter\Html\Inline\DateExporter;
 use DH\Adf\Node\Inline\Date;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class DateExporterTest extends TestCase
 {
     private string $timezone;
@@ -27,14 +28,12 @@ final class DateExporterTest extends TestCase
         date_default_timezone_set($this->timezone);
     }
 
-    /**
-     * @dataProvider provideDateDoesNotDependOnTheTimezoneCases
-     */
+    #[DataProvider('provideDateDoesNotDependOnTheTimezoneCases')]
     public function testDateDoesNotDependOnTheTimezone(string $timezone, string $timestamp): void
     {
         date_default_timezone_set($timezone);
 
-        self::assertSame('<span class="adf-date">2024-12-26</span>', (new DateExporter(new Date($timestamp)))->export());
+        $this->assertSame('<span class="adf-date">2024-12-26</span>', new DateExporter(new Date($timestamp))->export());
     }
 
     public static function provideDateDoesNotDependOnTheTimezoneCases(): iterable

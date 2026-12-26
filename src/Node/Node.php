@@ -40,13 +40,11 @@ use DH\Adf\Node\Mark\Strong;
 use DH\Adf\Node\Mark\Subsup;
 use DH\Adf\Node\Mark\TextColor;
 use DH\Adf\Node\Mark\Underline;
-use InvalidArgumentException;
-use JsonSerializable;
 
 /**
  * @see https://unpkg.com/@atlaskit/adf-schema@23.1.0/dist/json-schema/v1/full.json
  */
-abstract class Node implements JsonSerializable
+abstract class Node implements \JsonSerializable
 {
     public const NODE_MAPPING = [
         // block nodes
@@ -95,12 +93,10 @@ abstract class Node implements JsonSerializable
     ];
 
     protected string $type;
-    protected ?Node $parent;
 
-    public function __construct(?self $parent = null)
-    {
-        $this->parent = $parent;
-    }
+    public function __construct(
+        protected ?self $parent = null,
+    ) {}
 
     public function end(): ?self
     {
@@ -131,7 +127,7 @@ abstract class Node implements JsonSerializable
         self::checkNodeData(static::class, $data);
 
         if (static::class !== self::NODE_MAPPING[$data['type']]) {
-            throw new InvalidArgumentException(\sprintf('Invalid data for "%s" node type', $data['type']));
+            throw new \InvalidArgumentException(\sprintf('Invalid data for "%s" node type', $data['type']));
         }
 
         $class = self::NODE_MAPPING[$data['type']];
@@ -153,7 +149,7 @@ abstract class Node implements JsonSerializable
     {
         foreach ($keys as $key) {
             if (!\array_key_exists($key, $data)) {
-                throw new InvalidArgumentException(\sprintf('Missing "%s" key in node data.', $key));
+                throw new \InvalidArgumentException(\sprintf('Missing "%s" key in node data.', $key));
             }
         }
     }
@@ -168,7 +164,7 @@ abstract class Node implements JsonSerializable
         self::checkRequiredKeys(['type'], $data);
 
         if (!isset(self::NODE_MAPPING[$data['type']])) {
-            throw new InvalidArgumentException(\sprintf('Unsupported node type "%s".', $data['type']));
+            throw new \InvalidArgumentException(\sprintf('Unsupported node type "%s".', $data['type']));
         }
 
         return self::NODE_MAPPING[$data['type']];
@@ -179,7 +175,7 @@ abstract class Node implements JsonSerializable
         self::checkRequiredKeys(array_merge(['type'], $keys), $data);
 
         if (static::class !== self::getNodeClass($data)) {
-            throw new InvalidArgumentException(\sprintf('Invalid data for "%s" node type', $data['type']));
+            throw new \InvalidArgumentException(\sprintf('Invalid data for "%s" node type', $data['type']));
         }
     }
 }
