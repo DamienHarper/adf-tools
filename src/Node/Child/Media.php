@@ -15,6 +15,7 @@ class Media extends Node
 {
     public const TYPE_FILE = 'file';
     public const TYPE_LINK = 'link';
+    public const TYPE_EXTERNAL = 'external';
 
     protected string $type = 'media';
     private string $id;
@@ -24,11 +25,16 @@ class Media extends Node
     private ?string $alt;
     private ?float $width;
     private ?float $height;
+    private ?string $url;
 
-    public function __construct(string $id, string $mediaType, string $collection, ?float $width = null, ?float $height = null, ?string $occurrenceKey = null, ?BlockNode $parent = null, ?string $alt = null)
+    public function __construct(string $id, string $mediaType, string $collection, ?float $width = null, ?float $height = null, ?string $occurrenceKey = null, ?BlockNode $parent = null, ?string $alt = null, ?string $url = null)
     {
-        if (!\in_array($mediaType, [self::TYPE_FILE, self::TYPE_LINK], true)) {
+        if (!\in_array($mediaType, [self::TYPE_FILE, self::TYPE_LINK, self::TYPE_EXTERNAL], true)) {
             throw new InvalidArgumentException('Invalid media type');
+        }
+
+        if (self::TYPE_EXTERNAL === $mediaType && null === $url) {
+            throw new InvalidArgumentException('An external media needs a URL');
         }
 
         parent::__construct($parent);
@@ -47,22 +53,25 @@ class Media extends Node
         }
         $this->height = $height;
         $this->alt = $alt;
+        $this->url = $url;
     }
 
     public static function load(array $data, ?BlockNode $parent = null): self
     {
         self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['id', 'type', 'collection'], $data['attrs']);
+        self::checkRequiredKeys(['type'], $data['attrs']);
+        self::checkRequiredKeys(self::TYPE_EXTERNAL === $data['attrs']['type'] ? ['url'] : ['id', 'collection'], $data['attrs']);
 
         return new self(
-            $data['attrs']['id'],
+            $data['attrs']['id'] ?? '',
             $data['attrs']['type'],
-            $data['attrs']['collection'],
+            $data['attrs']['collection'] ?? '',
             $data['attrs']['width'] ?? null,
             $data['attrs']['height'] ?? null,
             $data['attrs']['occurrenceKey'] ?? null,
             $parent,
-            $data['attrs']['alt'] ?? null
+            $data['attrs']['alt'] ?? null,
+            $data['attrs']['url'] ?? null
         );
     }
 
@@ -101,13 +110,23 @@ class Media extends Node
         return $this->alt;
     }
 
+    public function getUrl(): ?string
+    {
+        return $this->url;
+    }
+
     protected function attrs(): array
     {
         $attrs = parent::attrs();
 
-        $attrs['id'] = $this->id;
-        $attrs['type'] = $this->mediaType;
-        $attrs['collection'] = $this->collection;
+        if (self::TYPE_EXTERNAL === $this->mediaType) {
+            $attrs['type'] = $this->mediaType;
+            $attrs['url'] = $this->url;
+        } else {
+            $attrs['id'] = $this->id;
+            $attrs['type'] = $this->mediaType;
+            $attrs['collection'] = $this->collection;
+        }
 
         if (null !== $this->occurrenceKey) {
             $attrs['occurrenceKey'] = $this->occurrenceKey;

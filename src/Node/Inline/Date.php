@@ -22,6 +22,7 @@ class Date extends InlineNode
     public static function load(array $data): self
     {
         self::checkNodeData(static::class, $data, ['attrs']);
+        self::checkRequiredKeys(['timestamp'], $data['attrs']);
 
         return new self($data['attrs']['timestamp']);
     }

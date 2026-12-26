@@ -7,7 +7,6 @@ namespace DH\Adf\Node\Block;
 use DH\Adf\Builder\TableRowBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Child\TableRow;
-use DH\Adf\Node\Node;
 use InvalidArgumentException;
 
 /**
@@ -23,6 +22,7 @@ class Table extends BlockNode
 
     public const LAYOUT_START = 'align-start';
     public const LAYOUT_CENTER = 'center';
+    public const LAYOUT_END = 'align-end';
 
     protected string $type = 'table';
     protected array $allowedContentTypes = [
@@ -31,9 +31,9 @@ class Table extends BlockNode
     private string $layout = 'default';
     private bool $isNumberColumnEnabled = false;
     private ?string $localId;
-    private ?int $width = null;
+    private ?float $width = null;
 
-    public function __construct(string $layout = self::LAYOUT_DEFAULT, bool $isNumberColumnEnabled = false, ?int $width = null, ?string $localId = null, ?BlockNode $parent = null)
+    public function __construct(string $layout = self::LAYOUT_DEFAULT, bool $isNumberColumnEnabled = false, ?float $width = null, ?string $localId = null, ?BlockNode $parent = null)
     {
         if (!\in_array($layout, [
             self::LAYOUT_DEFAULT,
@@ -41,6 +41,7 @@ class Table extends BlockNode
             self::LAYOUT_WIDE,
             self::LAYOUT_START,
             self::LAYOUT_CENTER,
+            self::LAYOUT_END,
         ], true)) {
             throw new InvalidArgumentException(\sprintf('Invalid layout "%s"', $layout));
         }
@@ -58,20 +59,17 @@ class Table extends BlockNode
 
     public static function load(array $data, ?BlockNode $parent = null): self
     {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['layout', 'isNumberColumnEnabled'], $data['attrs']);
+        self::checkNodeData(static::class, $data);
 
-        $node = new self($data['attrs']['layout'], (bool) $data['attrs']['isNumberColumnEnabled'], $data['attrs']['width'] ?? null, $data['attrs']['localId'] ?? null, $parent);
+        $node = new self(
+            $data['attrs']['layout'] ?? self::LAYOUT_DEFAULT,
+            (bool) ($data['attrs']['isNumberColumnEnabled'] ?? false),
+            $data['attrs']['width'] ?? null,
+            $data['attrs']['localId'] ?? null,
+            $parent
+        );
 
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
-
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }

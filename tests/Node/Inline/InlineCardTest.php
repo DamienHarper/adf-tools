@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DH\Adf\Tests\Node\Inline;
 
+use DH\Adf\Node\Block\Paragraph;
 use DH\Adf\Node\Inline\InlineCard;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,23 @@ final class InlineCardTest extends TestCase
             'type' => 'inlineCard',
             'attrs' => [
                 'data' => 'jsonld',
+            ],
+        ]));
+    }
+
+    public function testBuilder(): void
+    {
+        $doc = (new Paragraph())
+            ->text('See ')
+            ->inlineCard('https://atlassian.com')
+            ->toJson()
+        ;
+
+        self::assertJsonStringEqualsJsonString($doc, json_encode([
+            'type' => 'paragraph',
+            'content' => [
+                ['type' => 'text', 'text' => 'See '],
+                ['type' => 'inlineCard', 'attrs' => ['url' => 'https://atlassian.com']],
             ],
         ]));
     }

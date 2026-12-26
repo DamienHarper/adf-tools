@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace DH\Adf\Node\Child;
 
 use DH\Adf\Node\BlockNode;
-use DH\Adf\Node\Node;
 use JsonSerializable;
 
 /**
@@ -27,15 +26,7 @@ class TableHeader extends TableCell implements JsonSerializable
             $parent
         );
 
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
-
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }

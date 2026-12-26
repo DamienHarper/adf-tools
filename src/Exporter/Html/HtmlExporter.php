@@ -129,6 +129,19 @@ abstract class HtmlExporter implements ExporterInterface
         TextColor::class => TextColorExporter::class,
     ];
 
+    /**
+     * URL schemes allowed in the exported links and images, the ones the Atlassian editor allows. A URL without scheme
+     * (relative, anchor) is allowed too.
+     *
+     * @see https://unpkg.com/@atlaskit/adf-schema/dist/esm/utils/is-safe-url.js
+     */
+    private const SAFE_URL_SCHEMES = [
+        'http', 'https', 'ftp', 'ftps', 'gopher', 'integrity', 'file', 'smb', 'dynamicsnav', 'jamfselfservice', 'mailto',
+        'skype', 'callto', 'facetime', 'git', 'irc', 'irc6', 'news', 'nntp', 'feed', 'cvs', 'svn', 'mvn', 'ssh', 'scp',
+        'sftp', 'itms', 'notes', 'hipchat', 'sourcetree', 'urn', 'tel', 'xmpp', 'telnet', 'vnc', 'rdp', 'whatsapp',
+        'slack', 'sip', 'sips', 'magnet',
+    ];
+
     protected Node $node;
     protected array $tags = [];
 
@@ -146,23 +159,15 @@ abstract class HtmlExporter implements ExporterInterface
             return '';
         }
 
-        $outputs = [];
-
+        $output = '';
         if ($this->node instanceof BlockNode) {
-            // $node has children (content) => iterate over them
-            foreach ($this->node->getContent() as $child) {
-                $class = self::NODE_MAPPING[$child::class];
-                $exporter = new $class($child);
-                $outputs[] = $exporter->includeMedia($this->includeMedia)->export();
-            }
+            $output = $this->exportContent($this->node);
         } elseif ($this->node instanceof InlineNode) {
             // $node doesn't have children but can have marks
             $class = self::NODE_MAPPING[$this->node::class];
             $exporter = new $class($this->node);
-            $outputs[] = $exporter->export();
+            $output = $exporter->export();
         }
-
-        $output = implode('', $outputs);
 
         if (0 === \count($this->tags)) {
             // no wrapping tags
@@ -190,5 +195,59 @@ abstract class HtmlExporter implements ExporterInterface
         $this->includeMedia = $incl;
 
         return $this;
+    }
+
+    /**
+     * Exports the children of a block node.
+     */
+    protected function exportContent(BlockNode $node): string
+    {
+        $output = '';
+        foreach ($node->getContent() as $child) {
+            $class = self::NODE_MAPPING[$child::class];
+            $exporter = new $class($child);
+            $output .= $exporter->includeMedia($this->includeMedia)->export();
+        }
+
+        return $output;
+    }
+
+    /**
+     * Escapes a value written between two HTML tags.
+     */
+    protected static function escapeText(?string $text): string
+    {
+        return htmlspecialchars((string) $text, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
+     * Escapes a value written in a quoted HTML attribute.
+     */
+    protected static function escapeAttribute(?string $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
+     * Tells whether a URL can be exported: a "javascript:" URL, for example, would run a script.
+     */
+    protected static function isSafeUrl(string $url): bool
+    {
+        // browsers ignore the control characters and the spaces around and inside the scheme
+        $url = (string) preg_replace('/[\x00-\x20]+/', '', $url);
+
+        if (1 !== preg_match('/^([^\/?#:]*):/', $url, $matches)) {
+            return true;
+        }
+
+        return \in_array(mb_strtolower($matches[1]), self::SAFE_URL_SCHEMES, true);
+    }
+
+    /**
+     * Tells whether a value is a CSS color and nothing else: it is written in a style attribute.
+     */
+    protected static function isSafeColor(string $color): bool
+    {
+        return 1 === preg_match('/^(?:#[0-9a-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([0-9a-z\s.,%\/+-]+\)|var\(--[a-z0-9-]+(?:,\s*#[0-9a-f]{3,8})?\))$/iD', $color);
     }
 }

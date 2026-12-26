@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace DH\Adf\Node\Block;
 
 use DH\Adf\Builder\BulletListBuilder;
+use DH\Adf\Builder\CodeblockBuilder;
+use DH\Adf\Builder\ExtensionBuilder;
 use DH\Adf\Builder\HeadingBuilder;
+use DH\Adf\Builder\MediaGroupBuilder;
+use DH\Adf\Builder\MediaSingleBuilder;
 use DH\Adf\Builder\OrderedListBuilder;
 use DH\Adf\Builder\ParagraphBuilder;
+use DH\Adf\Builder\RuleBuilder;
 use DH\Adf\Builder\TaskListBuilder;
 use DH\Adf\Node\BlockNode;
-use DH\Adf\Node\Node;
+use DH\Adf\Node\Inline\Extension;
 use InvalidArgumentException;
 
 /**
@@ -19,9 +24,14 @@ use InvalidArgumentException;
 class Panel extends BlockNode
 {
     use BulletListBuilder;
+    use CodeblockBuilder;
+    use ExtensionBuilder;
     use HeadingBuilder;
+    use MediaGroupBuilder;
+    use MediaSingleBuilder;
     use OrderedListBuilder;
     use ParagraphBuilder;
+    use RuleBuilder;
     use TaskListBuilder;
 
     public const INFO = 'info';
@@ -29,16 +39,26 @@ class Panel extends BlockNode
     public const WARNING = 'warning';
     public const SUCCESS = 'success';
     public const ERROR = 'error';
+    public const TIP = 'tip';
+    public const CUSTOM = 'custom';
 
     protected string $type = 'panel';
     protected array $allowedContentTypes = [
         BulletList::class,
+        CodeBlock::class,
+        Extension::class,
         Heading::class,
+        MediaGroup::class,
+        MediaSingle::class,
         OrderedList::class,
         Paragraph::class,
+        Rule::class,
         TaskList::class,
     ];
     private string $panelType;
+
+    /** @var array<string, string> color and icon of a custom panel */
+    private array $customAttrs = [];
 
     public function __construct(string $type = self::INFO, ?BlockNode $parent = null)
     {
@@ -48,6 +68,8 @@ class Panel extends BlockNode
             self::WARNING,
             self::SUCCESS,
             self::ERROR,
+            self::TIP,
+            self::CUSTOM,
         ], true)) {
             throw new InvalidArgumentException('Invalid panel type');
         }
@@ -63,15 +85,9 @@ class Panel extends BlockNode
 
         $node = new self($data['attrs']['panelType'], $parent);
 
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
+        $node->customAttrs = array_intersect_key($data['attrs'], array_flip(['panelIcon', 'panelIconId', 'panelIconText', 'panelColor']));
 
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }
@@ -86,6 +102,6 @@ class Panel extends BlockNode
         $attrs = parent::attrs();
         $attrs['panelType'] = $this->panelType;
 
-        return $attrs;
+        return $attrs + $this->customAttrs;
     }
 }

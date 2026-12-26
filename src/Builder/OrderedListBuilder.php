@@ -12,7 +12,7 @@ trait OrderedListBuilder
 
     public function orderedlist(int $order = 1): OrderedList
     {
-        $block = new OrderedList(1, $this);
+        $block = new OrderedList($order, $this);
         $this->append($block);
 
         return $block;

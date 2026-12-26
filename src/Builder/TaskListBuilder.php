@@ -10,9 +10,9 @@ trait TaskListBuilder
 {
     use BuilderInterface;
 
-    public function tasklist(): TaskList
+    public function tasklist(?string $localId = null): TaskList
     {
-        $block = new TaskList($this);
+        $block = new TaskList($this, $localId);
         $this->append($block);
 
         return $block;

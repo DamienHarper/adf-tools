@@ -20,8 +20,8 @@ class DateExporter extends HtmlExporter
     {
         \assert($this->node instanceof Date);
 
-        $timestamp = (int) $this->node->getTimestamp();
-        $date = (new DateTimeImmutable())->setTimestamp($timestamp / 1000);
+        // ADF dates are midnight UTC, in milliseconds
+        $date = new DateTimeImmutable('@'.intdiv((int) $this->node->getTimestamp(), 1000));
 
         return $this->tags[0].$date->format('Y-m-d').$this->tags[1];
     }

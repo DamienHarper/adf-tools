@@ -10,9 +10,9 @@ trait TaskItemBuilder
 {
     use BuilderInterface;
 
-    public function item(bool $todo): TaskItem
+    public function item(bool $todo, ?string $localId = null): TaskItem
     {
-        $block = new TaskItem($todo, $this);
+        $block = new TaskItem($todo, $this, $localId);
         $this->append($block);
 
         return $block;

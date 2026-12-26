@@ -61,6 +61,14 @@ class Document extends BlockNode implements JsonSerializable
     ];
     private int $version = 1;
 
+    public static function load(array $data, ?BlockNode $parent = null): self
+    {
+        $document = parent::load($data, $parent);
+        \assert($document instanceof self);
+
+        return $document;
+    }
+
     public function jsonSerialize(): array
     {
         $result = parent::jsonSerialize();

@@ -22,6 +22,10 @@ class LinkExporter extends HtmlExporter
     {
         \assert($this->node instanceof Link);
 
-        return \sprintf($this->tags[0], $this->node->getHref(), $this->node->getTitle()).$this->text.$this->tags[1];
+        if (!self::isSafeUrl($this->node->getHref())) {
+            return $this->text;
+        }
+
+        return \sprintf($this->tags[0], self::escapeAttribute($this->node->getHref()), self::escapeAttribute($this->node->getTitle())).$this->text.$this->tags[1];
     }
 }

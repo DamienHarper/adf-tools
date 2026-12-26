@@ -26,6 +26,7 @@ use DH\Adf\Node\Child\TableRow;
 use DH\Adf\Node\Child\TaskItem;
 use DH\Adf\Node\Inline\Date;
 use DH\Adf\Node\Inline\Emoji;
+use DH\Adf\Node\Inline\Extension;
 use DH\Adf\Node\Inline\Hardbreak;
 use DH\Adf\Node\Inline\InlineCard;
 use DH\Adf\Node\Inline\Mention;
@@ -72,6 +73,7 @@ abstract class Node implements JsonSerializable
         'tableRow' => TableRow::class,
         'media' => Media::class,
         'inlineCard' => InlineCard::class,
+        'extension' => Extension::class,
 
         // inline nodes
         'emoji' => Emoji::class,
@@ -133,16 +135,8 @@ abstract class Node implements JsonSerializable
         }
 
         $class = self::NODE_MAPPING[$data['type']];
-        $node = new $class();
 
-        // set attributes if defined
-        if (\array_key_exists('attrs', $data)) {
-            foreach ($data['attrs'] as $key => $value) {
-                $node->{$key} = $value;
-            }
-        }
-
-        return $node;
+        return new $class();
     }
 
     public function getType(): string
@@ -164,11 +158,27 @@ abstract class Node implements JsonSerializable
         }
     }
 
+    /**
+     * Returns the class of the node described by the given data.
+     *
+     * @return class-string<self>
+     */
+    protected static function getNodeClass(array $data): string
+    {
+        self::checkRequiredKeys(['type'], $data);
+
+        if (!isset(self::NODE_MAPPING[$data['type']])) {
+            throw new InvalidArgumentException(\sprintf('Unsupported node type "%s".', $data['type']));
+        }
+
+        return self::NODE_MAPPING[$data['type']];
+    }
+
     protected static function checkNodeData(string $class, array $data, array $keys = []): void
     {
         self::checkRequiredKeys(array_merge(['type'], $keys), $data);
 
-        if (static::class !== self::NODE_MAPPING[$data['type']]) {
+        if (static::class !== self::getNodeClass($data)) {
             throw new InvalidArgumentException(\sprintf('Invalid data for "%s" node type', $data['type']));
         }
     }

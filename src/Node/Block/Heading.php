@@ -8,7 +8,6 @@ use DH\Adf\Builder\HeadingBuilder;
 use DH\Adf\Builder\TextBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\InlineNode;
-use DH\Adf\Node\Node;
 use JsonSerializable;
 
 /**
@@ -38,15 +37,7 @@ class Heading extends BlockNode implements JsonSerializable
 
         $node = new self($data['attrs']['level'], $parent);
 
-        // set content if defined
-        if (\array_key_exists('content', $data)) {
-            foreach ($data['content'] as $nodeData) {
-                $class = Node::NODE_MAPPING[$nodeData['type']];
-                $child = $class::load($nodeData, $node);
-
-                $node->append($child);
-            }
-        }
+        $node->loadContent($data);
 
         return $node;
     }
