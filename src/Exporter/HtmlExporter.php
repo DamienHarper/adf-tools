@@ -301,13 +301,9 @@ final class HtmlExporter extends AbstractExporter
      */
     private function renderCardLink(BlockCard|InlineCard $card, array $attributes = []): string
     {
-        $data = $card->getData();
-        $data = \is_array($data) ? $data : [];
-        $url = $card->getUrl() ?? $data['url'] ?? null;
-        $url = \is_string($url) ? $url : '';
-        $name = \is_string($data['name'] ?? null) ? $data['name'] : $url;
+        [$name, $url] = self::describeCard($card);
 
-        return '' === $url ? self::tag('span', self::escapeText($name), $attributes) : $this->renderLink($url, self::escapeText($name), $attributes);
+        return null === $url ? self::tag('span', self::escapeText($name), $attributes) : $this->renderLink($url, self::escapeText($name), $attributes);
     }
 
     /**

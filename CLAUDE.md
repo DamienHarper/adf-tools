@@ -81,7 +81,12 @@ of `main`: keep its name.
 - `Builder\` holds one trait per node, used by the nodes it is allowed in. They return the child (`Paragraph<static>`), and
   `end()` its parent: the generics keep the type of the parents, checked by PHPStan in `tests/Types/`.
 - `Exporter\AbstractExporter` walks through a document, applies the custom renderers and the marks; an exporter implements
-  `renderNode()` and `renderMark()`.
+  `renderNode()` and `renderMark()`. `AbstractTextExporter` adds the layout in lines (blocks, lists, tables) shared by
+  `MarkdownExporter` and `PlainTextExporter`.
+- `MarkdownExporter` picks the syntax of a mark from the characters around it (`canDelimit()`), and falls back to HTML
+  tags. `tests/Exporter/MarkdownFuzzTest.php` reads random documents back with `league/commonmark` and compares them with
+  the HTML export: run it with `ADF_FUZZ=5000 vendor/bin/phpunit --filter=MarkdownFuzz` after changing the escaping
+  (`ADF_FUZZ_SEED` replays one).
 
 ## Security
 

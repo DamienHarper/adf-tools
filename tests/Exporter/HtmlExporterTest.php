@@ -466,7 +466,7 @@ final class HtmlExporterTest extends TestCase
         $this->assertSame('', new HtmlExporter(null, includeMedia: true)->export($document->getContent()[0]));
         $this->assertSame(
             '<figure class="adf-mediasingle"><img class="adf-media" src="/media/known.png" alt=""></figure><p><img class="adf-media" src="/media/known.png" alt=""></p>',
-            new HtmlExporter(null, includeMedia: true, mediaUrl: static fn (Media|MediaInline $media): ?string => $urls[$media->getId()] ?? null)->export($document),
+            new HtmlExporter(null, mediaUrl: static fn (Media|MediaInline $media): ?string => $urls[$media->getId()] ?? null)->export($document),
         );
     }
 
