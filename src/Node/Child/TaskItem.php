@@ -8,12 +8,11 @@ use DH\Adf\Builder\InlineNodeBuilder;
 use DH\Adf\Builder\TextBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\InlineNode;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/taskItem
  */
-class TaskItem extends BlockNode implements JsonSerializable
+class TaskItem extends BlockNode implements \JsonSerializable
 {
     use InlineNodeBuilder;
     use TextBuilder;
@@ -23,15 +22,12 @@ class TaskItem extends BlockNode implements JsonSerializable
         InlineNode::class,
     ];
 
-    /** @var bool State of Task Item */
-    private bool $todo;
-    private ?string $localId;
-
-    public function __construct(bool $todo, ?BlockNode $parent = null, ?string $localId = null)
-    {
+    public function __construct(/** @var bool State of Task Item */
+        private bool $todo,
+        ?BlockNode $parent = null,
+        private ?string $localId = null
+    ) {
         parent::__construct($parent);
-        $this->todo = $todo;
-        $this->localId = $localId;
     }
 
     public static function load(array $data, ?BlockNode $parent = null): self

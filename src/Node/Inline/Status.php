@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace DH\Adf\Node\Inline;
 
 use DH\Adf\Node\InlineNode;
-use InvalidArgumentException;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/text
@@ -20,10 +19,10 @@ class Status extends InlineNode
     public const COLOR_YELLOW = 'yellow';
 
     protected string $type = 'status';
-    private string $text;
-    private string $color;
-    private ?string $localId;
-    private ?string $style;
+    private readonly string $text;
+    private readonly string $color;
+    private readonly ?string $localId;
+    private readonly ?string $style;
 
     public function __construct(string $text, string $color, ?string $localId = null, ?string $style = null)
     {
@@ -35,7 +34,7 @@ class Status extends InlineNode
             self::COLOR_RED,
             self::COLOR_YELLOW,
         ], true)) {
-            throw new InvalidArgumentException('Invalid color');
+            throw new \InvalidArgumentException('Invalid color');
         }
 
         $this->text = $text;

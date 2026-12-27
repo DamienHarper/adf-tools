@@ -6,21 +6,20 @@ namespace DH\Adf\Tests\Node\Inline;
 
 use DH\Adf\Node\Block\Paragraph;
 use DH\Adf\Node\Inline\InlineCard;
-use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class InlineCardTest extends TestCase
 {
     public function testInvalidArgument(): void
     {
-        self::expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
-        $doc = (new InlineCard())->toJson();
+        new InlineCard()->toJson();
     }
 
     public function testInlineCard(): void
@@ -28,7 +27,7 @@ final class InlineCardTest extends TestCase
         $block = new InlineCard('https://atlassian.com');
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'inlineCard',
             'attrs' => [
                 'url' => 'https://atlassian.com',
@@ -41,7 +40,7 @@ final class InlineCardTest extends TestCase
         $block = new InlineCard(null, 'jsonld');
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'inlineCard',
             'attrs' => [
                 'data' => 'jsonld',
@@ -51,13 +50,13 @@ final class InlineCardTest extends TestCase
 
     public function testBuilder(): void
     {
-        $doc = (new Paragraph())
+        $doc = new Paragraph()
             ->text('See ')
             ->inlineCard('https://atlassian.com')
             ->toJson()
         ;
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'paragraph',
             'content' => [
                 ['type' => 'text', 'text' => 'See '],

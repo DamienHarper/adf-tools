@@ -9,12 +9,9 @@ use DH\Adf\Node\Mark\Underline;
 
 class UnderlineExporter extends HtmlExporter
 {
-    private string $text;
-
-    public function __construct(Underline $node, string $text)
+    public function __construct(Underline $node, private readonly string $text)
     {
         parent::__construct($node);
-        $this->text = $text;
         $this->tags = ['<u>', '</u>'];
     }
 

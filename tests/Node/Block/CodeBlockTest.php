@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Block;
 
 use DH\Adf\Node\Block\CodeBlock;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class CodeBlockTest extends TestCase
 {
     public function testCodeblockWithLanguage(): void
     {
-        $codeblock = (new CodeBlock('python'))->text('import antigravity');
+        $codeblock = new CodeBlock('python')->text('import antigravity');
         $doc = $codeblock->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'codeBlock',
             'attrs' => [
                 'language' => 'python',
@@ -35,10 +35,10 @@ final class CodeBlockTest extends TestCase
 
     public function testCodeblockWithoutLanguage(): void
     {
-        $codeblock = (new CodeBlock())->text('import antigravity');
+        $codeblock = new CodeBlock()->text('import antigravity');
         $doc = $codeblock->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'codeBlock',
             'content' => [
                 [

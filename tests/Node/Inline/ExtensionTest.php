@@ -6,13 +6,13 @@ namespace DH\Adf\Tests\Node\Inline;
 
 use DH\Adf\Node\Block\Document;
 use DH\Adf\Node\Inline\Extension;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class ExtensionTest extends TestCase
 {
     public function testExtension(): void
@@ -44,7 +44,7 @@ final class ExtensionTest extends TestCase
         );
         $doc = $extension->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'extension',
             'attrs' => [
                 'extensionKey' => 'toc',
@@ -76,7 +76,7 @@ final class ExtensionTest extends TestCase
 
     public function testExtensionToDocument(): void
     {
-        $doc = (new Document())
+        $doc = new Document()
             ->extension(
                 'default',
                 'com.atlassian.confluence.macro.core',
@@ -87,7 +87,7 @@ final class ExtensionTest extends TestCase
             ->toJson()
         ;
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'version' => 1,
             'type' => 'doc',
             'content' => [

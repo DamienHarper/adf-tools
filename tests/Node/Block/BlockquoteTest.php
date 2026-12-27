@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Block;
 
 use DH\Adf\Node\Block\Blockquote;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class BlockquoteTest extends TestCase
 {
     public function testEmptyBlockquote(): void
     {
         $doc = json_encode(new Blockquote());
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'blockquote',
             'content' => [],
         ]));
@@ -26,14 +26,14 @@ final class BlockquoteTest extends TestCase
 
     public function testBlockquoteWithText(): void
     {
-        $doc = (new Blockquote())
+        $doc = new Blockquote()
             ->paragraph()
             ->text('This is a text inside a paragraph wrapped into a blockquote.')
             ->end()
             ->toJSON()
         ;
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'blockquote',
             'content' => [
                 [
@@ -51,14 +51,14 @@ final class BlockquoteTest extends TestCase
 
     public function testBlockquoteWithEmoji(): void
     {
-        $doc = (new Blockquote())
+        $doc = new Blockquote()
             ->paragraph()
             ->emoji('smile', '123', 'text')
             ->end()
             ->toJSON()
         ;
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'blockquote',
             'content' => [
                 [

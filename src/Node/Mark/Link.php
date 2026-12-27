@@ -13,20 +13,14 @@ use DH\Adf\Node\MarkNode;
 class Link extends MarkNode
 {
     protected string $type = 'link';
-    private string $href;
-    private ?string $title;
-    private ?string $id;
-    private ?string $collection;
-    private ?string $occurrenceKey;
 
-    public function __construct(string $href, ?string $title = null, ?string $id = null, ?string $collection = null, ?string $occurrenceKey = null)
-    {
-        $this->href = $href;
-        $this->title = $title;
-        $this->id = $id;
-        $this->collection = $collection;
-        $this->occurrenceKey = $occurrenceKey;
-    }
+    public function __construct(
+        private readonly string $href,
+        private readonly ?string $title = null,
+        private readonly ?string $id = null,
+        private readonly ?string $collection = null,
+        private readonly ?string $occurrenceKey = null,
+    ) {}
 
     public static function load(array $data, ?BlockNode $parent = null): self
     {

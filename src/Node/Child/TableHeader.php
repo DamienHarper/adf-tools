@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace DH\Adf\Node\Child;
 
 use DH\Adf\Node\BlockNode;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/table_header
  */
-class TableHeader extends TableCell implements JsonSerializable
+class TableHeader extends TableCell implements \JsonSerializable
 {
     protected string $type = 'tableHeader';
 

@@ -1,0 +1,84 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project overview
+
+`adf-tools` (namespace `DH\Adf`) builds, parses and exports documents in the Atlassian Document Format (ADF), the JSON
+format of the rich texts of Jira and Confluence. Active development targets **2.x** on `main` (PHP ≥ 8.4, no runtime
+dependency, PHPUnit 13). `1.x` (PHP ≥ 8.1) receives fixes: open their pull requests against the `1.x` branch.
+
+The reference for the format is the JSON schema Atlassian publishes on npm (`@atlaskit/adf-schema`,
+`dist/json-schema/v1/full.json`): check a node, an attribute or an allowed child against it, never from memory.
+
+## Commands
+
+### Run tests locally
+```bash
+composer test                              # all tests, no coverage
+composer test:coverage                     # with Xdebug coverage
+vendor/bin/phpunit --filter=LoadTest       # single test class
+```
+
+### Code quality
+```bash
+composer cs-fix      # fix style (php-cs-fixer)
+composer cs-check    # dry-run style check
+composer phpstan     # static analysis (level max)
+composer rector      # automated refactorings (rector-check: dry run)
+composer qa          # rector + cs-fix + phpstan
+```
+
+### Agent commands (token-efficient, silent output)
+When running as an AI agent, use these variants instead: they suppress progress bars and verbose output while still
+surfacing errors.
+```bash
+composer agent-cs-fix      # php-cs-fixer --quiet
+composer agent-phpstan     # phpstan --no-progress
+composer agent-rector      # rector --no-progress-bar
+composer agent-test        # phpunit --no-progress
+composer agent-qa          # agent-rector + agent-cs-fix + agent-phpstan
+```
+
+### Docker matrix (Makefile)
+```bash
+make tests php=8.5                 # PHPUnit in Docker (PHP 8.4, 8.5, 8.6)
+make tests args='--filter=LoadTest'
+make qa                            # rector + cs-fix + phpstan in Docker
+make help                          # all targets and options
+```
+
+### Git worktrees (Makefile)
+Parallel work happens in worktrees under `.claude/worktrees/<name>/` (git-ignored), each with its own `vendor/` and
+`tools/`. The `wt-*` targets run the `composer agent-*` scripts with the host PHP; `wt=<name>` can be omitted when
+`make` runs from inside the worktree.
+```bash
+make wt-create branch=feature/my-feature   # new branch from the freshly fetched origin/HEAD, then install
+make wt-qa wt=feature-my-feature           # composer agent-qa
+make wt-test wt=feature-my-feature args='--filter=LoadTest'
+make wt-clean wt=feature-my-feature confirm=yes   # refused while the worktree has uncommitted changes
+```
+
+### GitHub Actions
+In `.github/workflows/`, every action is pinned to a full commit SHA with its version in a comment (`@<sha> # v7.0.1`),
+updated by Dependabot after a cooldown of 7 days (security fixes too: GitHub raises no alert for a SHA, update the pin by
+hand when one is announced): never a tag nor a branch. The job "Build & Tests" is the check required by the protection
+of `main`: keep its name.
+
+## Security
+
+A document comes from the users of Jira or Confluence: its values are untrusted. An exporter escapes every value it
+writes and checks URLs and colors against an allowlist (`tests/Exporter/Html/HtmlSafetyTest.php`).
+
+## Testing conventions
+
+- Tests mirror `src/` under `tests/`.
+- Every test class: `/** @internal */`, `#[Small]`, `final class …Test extends TestCase`, assertions through
+  `$this->assert…()`.
+
+## Tooling details
+
+- **php-cs-fixer**, **phpstan**, and **rector** each have their own isolated Composer project under `tools/`. Never run
+  them directly via `vendor/bin/`: use the `composer` scripts or the `tools/` paths.
+- PHPStan runs at level max on `src/` with 100% type coverage.
+- `composer.lock` is git-ignored; the Docker targets delete it before installing.

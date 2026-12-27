@@ -9,12 +9,9 @@ use DH\Adf\Node\Mark\TextColor;
 
 class TextColorExporter extends HtmlExporter
 {
-    private string $text;
-
-    public function __construct(TextColor $node, string $text)
+    public function __construct(TextColor $node, private readonly string $text)
     {
         parent::__construct($node);
-        $this->text = $text;
         $this->tags = ['<span style="color: %s">', '</span>'];
     }
 

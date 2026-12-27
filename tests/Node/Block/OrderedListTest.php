@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Block;
 
 use DH\Adf\Node\Block\OrderedList;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class OrderedListTest extends TestCase
 {
     public function testEmptyBulletListWithoutOrder(): void
     {
         $doc = json_encode(new OrderedList());
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'orderedList',
             'content' => [],
         ]));
@@ -28,7 +28,7 @@ final class OrderedListTest extends TestCase
     {
         $doc = json_encode(new OrderedList(1));
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'orderedList',
             'content' => [],
             'attrs' => [

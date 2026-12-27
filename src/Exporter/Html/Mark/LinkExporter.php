@@ -9,12 +9,9 @@ use DH\Adf\Node\Mark\Link;
 
 class LinkExporter extends HtmlExporter
 {
-    private string $text;
-
-    public function __construct(Link $node, string $text)
+    public function __construct(Link $node, private readonly string $text)
     {
         parent::__construct($node);
-        $this->text = $text;
         $this->tags = ['<a href="%s" title="%s">', '</a>'];
     }
 

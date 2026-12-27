@@ -3,11 +3,9 @@ name: adf-tools 1.x CI
 on:
   pull_request:
     branches:
-      - main
       - 1.x
   push:
     branches:
-      - main
       - 1.x
 
 permissions:

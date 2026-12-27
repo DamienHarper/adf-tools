@@ -7,13 +7,11 @@ namespace DH\Adf\Node\Block;
 use DH\Adf\Builder\MediaBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Child\Media;
-use InvalidArgumentException;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/mediaSingle
  */
-class MediaSingle extends BlockNode implements JsonSerializable
+class MediaSingle extends BlockNode implements \JsonSerializable
 {
     use MediaBuilder;
 
@@ -43,7 +41,7 @@ class MediaSingle extends BlockNode implements JsonSerializable
             self::LAYOUT_ALIGN_START,
             self::LAYOUT_ALIGN_END,
         ], true)) {
-            throw new InvalidArgumentException(\sprintf('Invalid layout "%s"', $layout));
+            throw new \InvalidArgumentException(\sprintf('Invalid layout "%s"', $layout));
         }
 
         parent::__construct($parent);

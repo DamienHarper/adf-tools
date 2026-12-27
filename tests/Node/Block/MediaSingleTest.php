@@ -5,28 +5,27 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Block;
 
 use DH\Adf\Node\Block\MediaSingle;
-use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class MediaSingleTest extends TestCase
 {
     public function testInvalidPanelType(): void
     {
-        self::expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
-        $doc = (new MediaSingle('wow'))->toJson();
+        new MediaSingle('wow')->toJson();
     }
 
     public function testEmptyMediaSingle(): void
     {
         $doc = json_encode(new MediaSingle(MediaSingle::LAYOUT_WRAP_LEFT));
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'mediaSingle',
             'content' => [],
             'attrs' => [
@@ -39,7 +38,7 @@ final class MediaSingleTest extends TestCase
     {
         $doc = json_encode(new MediaSingle(MediaSingle::LAYOUT_WRAP_LEFT, 80));
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'mediaSingle',
             'content' => [],
             'attrs' => [
@@ -61,6 +60,6 @@ final class MediaSingleTest extends TestCase
         ];
 
         $doc = MediaSingle::load($json);
-        self::assertInstanceOf(MediaSingle::class, $doc);
+        $this->assertInstanceOf(MediaSingle::class, $doc);
     }
 }

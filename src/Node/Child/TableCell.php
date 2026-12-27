@@ -29,12 +29,11 @@ use DH\Adf\Node\Block\Rule;
 use DH\Adf\Node\Block\TaskList;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Inline\Extension;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/table_cell
  */
-class TableCell extends BlockNode implements JsonSerializable
+class TableCell extends BlockNode implements \JsonSerializable
 {
     use BlockquoteBuilder;
     use BulletListBuilder;
@@ -64,18 +63,10 @@ class TableCell extends BlockNode implements JsonSerializable
         Rule::class,
         TaskList::class,
     ];
-    private ?string $background;
-    private ?int $colspan;
-    private ?int $rowspan;
-    private ?array $colwidth;
 
-    public function __construct(?string $background = null, ?int $colspan = null, ?int $rowspan = null, ?array $colwidth = null, ?BlockNode $parent = null)
+    public function __construct(private ?string $background = null, private ?int $colspan = null, private ?int $rowspan = null, private ?array $colwidth = null, ?BlockNode $parent = null)
     {
         parent::__construct($parent);
-        $this->background = $background;
-        $this->colspan = $colspan;
-        $this->rowspan = $rowspan;
-        $this->colwidth = $colwidth;
     }
 
     public static function load(array $data, ?BlockNode $parent = null): self

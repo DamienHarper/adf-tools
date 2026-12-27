@@ -12,12 +12,10 @@ use DH\Adf\Node\MarkNode;
 class Subsup extends MarkNode
 {
     protected string $type = 'subsup';
-    private string $subType = 'sup';
 
-    public function __construct(string $subType = 'sup')
-    {
-        $this->subType = $subType;
-    }
+    public function __construct(
+        private readonly string $subType = 'sup',
+    ) {}
 
     public static function load(array $data): self
     {

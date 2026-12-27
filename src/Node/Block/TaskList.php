@@ -8,9 +8,8 @@ use DH\Adf\Builder\TaskItemBuilder;
 use DH\Adf\Builder\TaskListBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Child\TaskItem;
-use JsonSerializable;
 
-class TaskList extends BlockNode implements JsonSerializable
+class TaskList extends BlockNode implements \JsonSerializable
 {
     use TaskItemBuilder;
     use TaskListBuilder;
@@ -21,12 +20,9 @@ class TaskList extends BlockNode implements JsonSerializable
         self::class,
     ];
 
-    private ?string $localId;
-
-    public function __construct(?BlockNode $parent = null, ?string $localId = null)
+    public function __construct(?BlockNode $parent = null, private ?string $localId = null)
     {
         parent::__construct($parent);
-        $this->localId = $localId;
     }
 
     public static function load(array $data, ?BlockNode $parent = null): self

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Child;
 
 use DH\Adf\Node\Child\TableCell;
+use DH\Adf\Node\Node;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class TableCellTest extends TestCase
 {
     public function testEmptyTableCell(): void
@@ -19,7 +20,7 @@ final class TableCellTest extends TestCase
         $block = new TableCell();
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'tableCell',
             'content' => [],
         ]));
@@ -30,7 +31,7 @@ final class TableCellTest extends TestCase
         $block = new TableCell('white', 1, 2, [3, 4]);
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'tableCell',
             'content' => [],
             'attrs' => [
@@ -44,14 +45,15 @@ final class TableCellTest extends TestCase
 
     public function testTableCellWithParagraph(): void
     {
-        $block = (new TableCell())
+        $block = new TableCell()
             ->paragraph()
             ->text('Hello World')
             ->end()
         ;
+        $this->assertInstanceOf(Node::class, $block);
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'tableCell',
             'content' => [
                 [

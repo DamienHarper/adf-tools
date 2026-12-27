@@ -13,12 +13,11 @@ use DH\Adf\Builder\OrderedListBuilder;
 use DH\Adf\Builder\ParagraphBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Inline\Extension;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/blockquote
  */
-class Blockquote extends BlockNode implements JsonSerializable
+class Blockquote extends BlockNode implements \JsonSerializable
 {
     use BulletListBuilder;
     use CodeblockBuilder;

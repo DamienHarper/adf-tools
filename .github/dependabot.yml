@@ -11,3 +11,23 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  # Same for the maintenance branch: Dependabot only reads the configuration of the default branch
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "1.x"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7

@@ -1,9 +1,24 @@
 {
   "name": "damienharper/adf-tools",
-  "description": "Atlassian Document Format PHP Tools",
-  "minimum-stability": "stable",
-  "keywords": ["atlassian", "adf"],
+  "type": "library",
+  "description": "Build, parse and export documents in the Atlassian Document Format (ADF) of Jira and Confluence.",
+  "keywords": [
+    "atlassian",
+    "adf",
+    "atlassian-document-format",
+    "jira",
+    "confluence",
+    "html",
+    "markdown",
+    "php"
+  ],
   "license": "MIT",
+  "homepage": "https://github.com/DamienHarper/adf-tools",
+  "support": {
+    "docs": "https://github.com/DamienHarper/adf-tools/tree/main/docs",
+    "issues": "https://github.com/DamienHarper/adf-tools/issues",
+    "source": "https://github.com/DamienHarper/adf-tools"
+  },
   "authors": [
     {
       "name": "Damien Harper",
@@ -11,8 +26,9 @@
     }
   ],
   "require": {
-    "php": ">=8.1",
-    "ext-json": "*"
+    "php": ">=8.4",
+    "ext-json": "*",
+    "ext-mbstring": "*"
   },
   "autoload": {
     "psr-4": {
@@ -25,26 +41,40 @@
     }
   },
   "require-dev": {
-    "phpunit/phpunit": "^9.6",
-    "symfony/var-dumper": "^5.0|^6.0"
+    "phpunit/phpunit": "^13.4"
   },
   "scripts": {
-    "test": "php -d pcov.enabled=1 ./vendor/bin/phpunit --colors=always",
-    "csfixer": "tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --using-cache=no --verbose --ansi",
-    "cs-check": "tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --using-cache=no --verbose --ansi --dry-run",
-    "phpstan": "tools/phpstan/vendor/bin/phpstan --ansi analyse src",
-    "rector": "tools/rector/vendor/bin/rector process src",
+    "test": "./vendor/bin/phpunit --colors=always --no-coverage",
+    "test:coverage": "XDEBUG_MODE=coverage ./vendor/bin/phpunit --colors=always",
+    "testdox": "./vendor/bin/phpunit --colors=always --testdox --no-coverage",
+    "cs-fix": "tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --using-cache=no --verbose --ansi --allow-unsupported-php-version=yes",
+    "cs-check": "tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --using-cache=no --verbose --ansi --dry-run --allow-unsupported-php-version=yes",
+    "phpstan": "tools/phpstan/vendor/bin/phpstan --memory-limit=1G --ansi analyse",
+    "rector": "tools/rector/vendor/bin/rector",
+    "rector-check": "tools/rector/vendor/bin/rector --dry-run",
+    "agent-cs-fix": "tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --using-cache=no --quiet --allow-unsupported-php-version=yes",
+    "agent-phpstan": "tools/phpstan/vendor/bin/phpstan --memory-limit=1G --no-progress analyse",
+    "agent-rector": "tools/rector/vendor/bin/rector --no-progress-bar",
+    "agent-test": "./vendor/bin/phpunit --no-coverage --no-progress",
+    "agent-qa": [
+      "@agent-rector",
+      "@agent-cs-fix",
+      "@agent-phpstan"
+    ],
+    "qa": [
+      "@rector",
+      "@cs-fix",
+      "@phpstan"
+    ],
     "update-tools": "composer update --working-dir=tools/php-cs-fixer ; composer update --working-dir=tools/phpstan ; composer update --working-dir=tools/rector"
   },
   "config": {
-    "sort-packages": true,
-    "allow-plugins": {
-      "composer/package-versions-deprecated": true
-    }
+    "sort-packages": true
   },
   "extra": {
     "branch-alias": {
-      "dev-main": "1.x-dev"
+      "dev-main": "2.x-dev",
+      "dev-1.x": "1.x-dev"
     }
   }
 }

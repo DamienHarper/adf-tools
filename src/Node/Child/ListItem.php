@@ -19,12 +19,11 @@ use DH\Adf\Node\Block\Paragraph;
 use DH\Adf\Node\Block\TaskList;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Inline\Extension;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/listItem
  */
-class ListItem extends BlockNode implements JsonSerializable
+class ListItem extends BlockNode implements \JsonSerializable
 {
     use BulletListBuilder;
     use CodeblockBuilder;

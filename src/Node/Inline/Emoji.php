@@ -12,23 +12,19 @@ use DH\Adf\Node\InlineNode;
 class Emoji extends InlineNode
 {
     protected string $type = 'emoji';
-    private string $shortName;
-    private ?string $id;
-    private ?string $text;
 
-    public function __construct(string $shortName, ?string $id = null, ?string $text = null)
-    {
-        $this->shortName = $shortName;
-        $this->id = $id;
-        $this->text = $text;
-    }
+    public function __construct(
+        private readonly string $shortName,
+        private readonly ?string $id = null,
+        private readonly ?string $text = null,
+    ) {}
 
     public static function load(array $data): self
     {
         self::checkNodeData(static::class, $data, ['attrs']);
         self::checkRequiredKeys(['shortName'], $data['attrs']);
 
-        return new self(trim($data['attrs']['shortName'], " \t\n\r\0\x0B:"), $data['attrs']['id'] ?? null, $data['attrs']['text'] ?? null);
+        return new self(mb_trim($data['attrs']['shortName'], " \t\n\r\0\x0B:"), $data['attrs']['id'] ?? null, $data['attrs']['text'] ?? null);
     }
 
     public function getShortName(): string

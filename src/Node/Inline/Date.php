@@ -12,12 +12,10 @@ use DH\Adf\Node\InlineNode;
 class Date extends InlineNode
 {
     protected string $type = 'date';
-    private string $timestamp;
 
-    public function __construct(string $timestamp)
-    {
-        $this->timestamp = $timestamp;
-    }
+    public function __construct(
+        private readonly string $timestamp,
+    ) {}
 
     public static function load(array $data): self
     {

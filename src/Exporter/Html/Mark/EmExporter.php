@@ -9,12 +9,9 @@ use DH\Adf\Node\Mark\Em;
 
 class EmExporter extends HtmlExporter
 {
-    private string $text;
-
-    public function __construct(Em $node, string $text)
+    public function __construct(Em $node, private readonly string $text)
     {
         parent::__construct($node);
-        $this->text = $text;
         $this->tags = ['<em>', '</em>'];
     }
 

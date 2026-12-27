@@ -9,12 +9,9 @@ use DH\Adf\Node\Mark\Code;
 
 class CodeExporter extends HtmlExporter
 {
-    private string $text;
-
-    public function __construct(Code $node, string $text)
+    public function __construct(Code $node, private readonly string $text)
     {
         parent::__construct($node);
-        $this->text = $text;
         $this->tags = ['<code>', '</code>'];
     }
 

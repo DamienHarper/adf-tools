@@ -5,28 +5,27 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Block;
 
 use DH\Adf\Node\Block\Panel;
-use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class PanelTest extends TestCase
 {
     public function testInvalidPanelType(): void
     {
-        self::expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
-        $doc = (new Panel('wow'))->toJson();
+        new Panel('wow')->toJson();
     }
 
     public function testEmptyPanel(): void
     {
-        $doc = (new Panel(Panel::INFO))->toJson();
+        $doc = new Panel(Panel::INFO)->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'panel',
             'attrs' => [
                 'panelType' => 'info',
@@ -37,14 +36,14 @@ final class PanelTest extends TestCase
 
     public function testPanelWithText(): void
     {
-        $doc = (new Panel(Panel::INFO))
+        $doc = new Panel(Panel::INFO)
             ->paragraph()
             ->text('Here is a panel with some text.')
             ->end()
             ->toJSON()
         ;
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'panel',
             'attrs' => [
                 'panelType' => 'info',
@@ -65,14 +64,14 @@ final class PanelTest extends TestCase
 
     public function testPanelWithEmoji(): void
     {
-        $doc = (new Panel(Panel::INFO))
+        $doc = new Panel(Panel::INFO)
             ->paragraph()
             ->emoji('smile', '123', 'text')
             ->end()
             ->toJSON()
         ;
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'panel',
             'attrs' => [
                 'panelType' => 'info',

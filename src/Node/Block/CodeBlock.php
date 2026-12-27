@@ -7,12 +7,11 @@ namespace DH\Adf\Node\Block;
 use DH\Adf\Builder\TextBuilder;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Inline\Text;
-use JsonSerializable;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/codeBlock
  */
-class CodeBlock extends BlockNode implements JsonSerializable
+class CodeBlock extends BlockNode implements \JsonSerializable
 {
     use TextBuilder;
 
@@ -20,12 +19,10 @@ class CodeBlock extends BlockNode implements JsonSerializable
     protected array $allowedContentTypes = [
         Text::class,
     ];
-    private ?string $language;
 
-    public function __construct(?string $language = null, ?BlockNode $parent = null)
+    public function __construct(private ?string $language = null, ?BlockNode $parent = null)
     {
         parent::__construct($parent);
-        $this->language = $language;
     }
 
     public static function load(array $data, ?BlockNode $parent = null): self

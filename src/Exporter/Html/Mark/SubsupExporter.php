@@ -9,12 +9,9 @@ use DH\Adf\Node\Mark\Subsup;
 
 class SubsupExporter extends HtmlExporter
 {
-    private string $text;
-
-    public function __construct(Subsup $node, string $text)
+    public function __construct(Subsup $node, private readonly string $text)
     {
         parent::__construct($node);
-        $this->text = $text;
         $this->tags = 'sub' === $node->getType() ? ['<sub>', '</sub>'] : ['<sup>', '</sup>'];
     }
 

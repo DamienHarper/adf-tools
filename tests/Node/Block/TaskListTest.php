@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Block;
 
 use DH\Adf\Node\Block\TaskList;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class TaskListTest extends TestCase
 {
     public function testEmptyTaskList(): void
     {
         $doc = json_encode(new TaskList());
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'taskList',
             'attrs' => ['localId' => ''],
             'content' => [],
@@ -40,12 +40,12 @@ final class TaskListTest extends TestCase
             ],
         ];
 
-        self::assertSame($data, json_decode(TaskList::load($data)->toJson(), true));
+        $this->assertSame($data, json_decode(TaskList::load($data)->toJson(), true));
     }
 
     public function testBuiltTaskList(): void
     {
-        $doc = (new TaskList())
+        $doc = new TaskList()
             ->item(true, 'a')
             ->text('open')
             ->end()
@@ -54,7 +54,7 @@ final class TaskListTest extends TestCase
             ->toJson()
         ;
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'taskList',
             'attrs' => ['localId' => ''],
             'content' => [
@@ -66,7 +66,7 @@ final class TaskListTest extends TestCase
 
     public function testLocalIdOfABuiltList(): void
     {
-        self::assertNull((new TaskList())->getLocalId());
-        self::assertNull((new TaskList())->item(true)->getLocalId());
+        $this->assertNull(new TaskList()->getLocalId());
+        $this->assertNull(new TaskList()->item(true)->getLocalId());
     }
 }

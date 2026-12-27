@@ -2,7 +2,7 @@
 
 [![Latest Stable Version](https://poser.pugx.org/damienharper/adf-tools/v/stable)](https://packagist.org/packages/damienharper/adf-tools)
 [![Latest Unstable Version](https://poser.pugx.org/damienharper/adf-tools/v/unstable)](https://packagist.org/packages/damienharper/adf-tools)
-[![adf-tools CI](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-1.x.yml/badge.svg)](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-1.x.yml)
+[![adf-tools CI](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-2.x.yml/badge.svg)](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-2.x.yml)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/badges/quality-score.png?b=main)](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/?branch=main)
 [![codecov](https://codecov.io/gh/DamienHarper/adf-tools/branch/main/graph/badge.svg)](https://app.codecov.io/gh/DamienHarper/adf-tools/branch/main)
 [![License](https://poser.pugx.org/damienharper/adf-tools/license)](https://packagist.org/packages/damienharper/adf-tools)
@@ -23,7 +23,8 @@ The purpose of `adf-tools` is to provide an easy way to build, parse and export 
 ## Version Information
 | Version | Status                      | Requirements | Badges                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 |:--------|:----------------------------|:-------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1.x     | Active development :rocket: | PHP >= 8.1   | [![adf-tools 1.x CI](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-1.x.yml/badge.svg)](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-1.x.yml) <br/>[![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/badges/quality-score.png?b=main)](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/?branch=main) <br/>[![codecov](https://codecov.io/gh/DamienHarper/adf-tools/branch/main/graph/badge.svg)](https://app.codecov.io/gh/DamienHarper/adf-tools/branch/main) |
+| 2.x     | Active development :rocket: | PHP >= 8.4   | [![adf-tools 2.x CI](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-2.x.yml/badge.svg)](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-2.x.yml) <br/>[![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/badges/quality-score.png?b=main)](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/?branch=main) <br/>[![codecov](https://codecov.io/gh/DamienHarper/adf-tools/branch/main/graph/badge.svg)](https://app.codecov.io/gh/DamienHarper/adf-tools/branch/main) |
+| 1.x     | Bug and security fixes      | PHP >= 8.1   | [![adf-tools 1.x CI](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-1.x.yml/badge.svg?branch=1.x)](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-1.x.yml) <br/>[![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/badges/quality-score.png?b=1.x)](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/?branch=1.x) <br/>[![codecov](https://codecov.io/gh/DamienHarper/adf-tools/branch/1.x/graph/badge.svg)](https://app.codecov.io/gh/DamienHarper/adf-tools/branch/1.x) |
 
 Changelog is available [here](https://github.com/DamienHarper/adf-tools/releases), and what to check when updating to 1.3 in [UPGRADE-1.3.md](UPGRADE-1.3.md).
 
@@ -33,7 +34,7 @@ Changelog is available [here](https://github.com/DamienHarper/adf-tools/releases
 Send us your ideas, code reviews, pull requests and feature requests to help us improve this project.
 
 Do not forget to provide unit tests when contributing to this project.
-To do so, follow instructions in this dedicated [README](doc/contributing.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the commands.
 
 
 ## Credits

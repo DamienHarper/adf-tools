@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Node\Mark;
 
 use DH\Adf\Node\Mark\TextColor;
+use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @small
  */
+#[Small]
 final class TextColorTest extends TestCase
 {
     public function testTextColor(): void
@@ -19,7 +19,7 @@ final class TextColorTest extends TestCase
         $block = new TextColor('black');
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'textColor',
             'attrs' => [
                 'color' => 'black',
@@ -29,7 +29,7 @@ final class TextColorTest extends TestCase
         $block = new TextColor('white');
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'textColor',
             'attrs' => [
                 'color' => 'white',
@@ -39,7 +39,7 @@ final class TextColorTest extends TestCase
         $block = new TextColor();
         $doc = $block->toJson();
 
-        self::assertJsonStringEqualsJsonString($doc, json_encode([
+        $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'textColor',
             'attrs' => [
                 'color' => 'black',

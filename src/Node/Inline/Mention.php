@@ -6,7 +6,6 @@ namespace DH\Adf\Node\Inline;
 
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\InlineNode;
-use InvalidArgumentException;
 
 /**
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/mention
@@ -23,10 +22,10 @@ class Mention extends InlineNode
     public const USER_TYPE_APP = 'APP';
 
     protected string $type = 'mention';
-    private string $id;
-    private string $text;
-    private ?string $accessLevel;
-    private ?string $userType;
+    private readonly string $id;
+    private readonly string $text;
+    private readonly ?string $accessLevel;
+    private readonly ?string $userType;
 
     public function __construct(string $id, string $text = '', ?string $accessLevel = null, ?string $userType = null)
     {
@@ -37,7 +36,7 @@ class Mention extends InlineNode
             self::ACCESS_LEVEL_CONTAINER,
             '',
         ], true)) {
-            throw new InvalidArgumentException('Invalid access level');
+            throw new \InvalidArgumentException('Invalid access level');
         }
 
         if (null !== $userType && !\in_array($userType, [
@@ -46,7 +45,7 @@ class Mention extends InlineNode
             self::USER_TYPE_APP,
             //            '',
         ], true)) {
-            throw new InvalidArgumentException('Invalid user type');
+            throw new \InvalidArgumentException('Invalid user type');
         }
 
         $this->id = $id;
