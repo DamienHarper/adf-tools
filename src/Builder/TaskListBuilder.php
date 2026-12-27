@@ -5,16 +5,25 @@ declare(strict_types=1);
 namespace DH\Adf\Builder;
 
 use DH\Adf\Node\Block\TaskList;
+use DH\Adf\Node\Node;
 
 trait TaskListBuilder
 {
-    use BuilderInterface;
-
-    public function tasklist(?string $localId = null): TaskList
+    /**
+     * Adds a list of tasks.
+     *
+     * @param null|string $localId Identifier of the node in the document
+     *
+     * @return TaskList<static>
+     */
+    public function taskList(?string $localId = null): TaskList
     {
-        $block = new TaskList($this, $localId);
-        $this->append($block);
+        /** @var TaskList<static> $node */
+        $node = new TaskList($localId);
+        $this->append($node);
 
-        return $block;
+        return $node;
     }
+
+    abstract public function append(Node ...$nodes): static;
 }

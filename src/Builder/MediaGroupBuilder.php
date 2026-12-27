@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace DH\Adf\Builder;
 
 use DH\Adf\Node\Block\MediaGroup;
+use DH\Adf\Node\Node;
 
 trait MediaGroupBuilder
 {
-    use BuilderInterface;
-
+    /**
+     * Adds a group of media.
+     *
+     * @return MediaGroup<static>
+     */
     public function mediaGroup(): MediaGroup
     {
-        $block = new MediaGroup($this);
-        $this->append($block);
+        /** @var MediaGroup<static> $node */
+        $node = new MediaGroup();
+        $this->append($node);
 
-        return $block;
+        return $node;
     }
+
+    abstract public function append(Node ...$nodes): static;
 }

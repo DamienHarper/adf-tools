@@ -4,67 +4,78 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node;
 
+/**
+ * Node with a content.
+ *
+ * @template-covariant TParent of Node = Node
+ *
+ * @extends Node<TParent>
+ */
 abstract class BlockNode extends Node
 {
-    protected array $allowedContentTypes = [];
-    protected array $content = [];
+    /**
+     * Nodes the ADF schema allows in the content.
+     *
+     * @var list<class-string<Node>>
+     */
+    protected const array ALLOWED_CONTENT = [];
 
-    public function jsonSerialize(): array
-    {
-        $result = parent::jsonSerialize();
-        $result['content'] = $this->content;
+    /** @var list<Node> */
+    private array $content = [];
 
-        return $result;
-    }
-
-    public static function load(array $data, ?self $parent = null): self
-    {
-        self::checkNodeData(static::class, $data);
-
-        $class = Node::NODE_MAPPING[$data['type']];
-        $node = new $class($parent);
-        \assert($node instanceof self);
-
-        $node->loadContent($data);
-
-        return $node;
-    }
-
+    /**
+     * @return list<Node>
+     */
     public function getContent(): array
     {
         return $this->content;
     }
 
     /**
-     * @return $this
+     * Adds nodes to the content.
+     *
+     * @throws \InvalidArgumentException when the ADF schema does not allow a node in this one
      */
-    public function append(Node ...$nodes): self
+    public function append(Node ...$nodes): static
     {
         foreach ($nodes as $node) {
-            if ($this->isAppendAllowed($node)) {
-                $this->content[] = $node;
-            } else {
-                throw new \InvalidArgumentException(
-                    \sprintf('Invalid content type "%s" for block node "%s".', $node->getType(), $this->getType())
-                );
+            if (!array_any(static::ALLOWED_CONTENT, static fn (string $class): bool => $node instanceof $class)) {
+                throw new \InvalidArgumentException(\sprintf('Invalid content type "%s" for node "%s".', $node->getType(), $this->getType()));
             }
+
+            $this->add($node);
         }
 
         return $this;
     }
 
-    protected function loadContent(array $data): void
+    #[\Override]
+    public function jsonSerialize(): array
     {
-        foreach ($data['content'] ?? [] as $nodeData) {
-            $class = self::getNodeClass($nodeData);
-
-            // the inline nodes have no parent and ignore the second argument
-            $this->append($class::load($nodeData, $this)); // @phpstan-ignore-line
-        }
+        return parent::jsonSerialize() + ['content' => $this->content];
     }
 
-    protected function isAppendAllowed(Node $node): bool
+    #[\Override]
+    protected static function hydrate(array $data, bool $strict): static
     {
-        return array_any($this->allowedContentTypes, static fn ($allowedContentType): bool => $node instanceof $allowedContentType);
+        $node = parent::hydrate($data, $strict);
+
+        foreach (self::listOf($data, 'content') as $childData) {
+            $child = self::loadNode($childData, $strict);
+
+            if ($strict) {
+                $node->append($child);
+            } else {
+                $node->add($child);
+            }
+        }
+
+        return $node;
+    }
+
+    private function add(Node $node): void
+    {
+        $node->setParent($this);
+        $this->content[] = $node;
     }
 }

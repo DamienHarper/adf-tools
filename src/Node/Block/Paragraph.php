@@ -4,25 +4,45 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Block;
 
-use DH\Adf\Builder\ExtensionBuilder;
+use DH\Adf\Builder\AlignmentBuilder;
 use DH\Adf\Builder\InlineNodeBuilder;
-use DH\Adf\Builder\TextBuilder;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\BlockNode;
-use DH\Adf\Node\Inline\InlineCard;
 use DH\Adf\Node\InlineNode;
+use DH\Adf\Node\Mark\Alignment;
+use DH\Adf\Node\Mark\FontSize;
+use DH\Adf\Node\Mark\Indentation;
+use DH\Adf\Node\Node;
 
 /**
+ * Paragraph.
+ *
+ * @template-covariant TParent of Node = Node
+ *
+ * @extends BlockNode<TParent>
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/paragraph
  */
-class Paragraph extends BlockNode implements \JsonSerializable
+final class Paragraph extends BlockNode
 {
-    use ExtensionBuilder;
+    use AlignmentBuilder;
     use InlineNodeBuilder;
-    use TextBuilder;
 
-    protected string $type = 'paragraph';
-    protected array $allowedContentTypes = [
+    public const string TYPE = 'paragraph';
+
+    protected const array ALLOWED_CONTENT = [
         InlineNode::class,
-        InlineCard::class,
     ];
+
+    protected const array ALLOWED_MARKS = [
+        Alignment::class,
+        FontSize::class,
+        Indentation::class,
+    ];
+
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self();
+    }
 }

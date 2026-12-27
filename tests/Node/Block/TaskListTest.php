@@ -31,8 +31,8 @@ final class TaskListTest extends TestCase
             'type' => 'taskList',
             'attrs' => ['localId' => 'list'],
             'content' => [
-                ['type' => 'taskItem', 'attrs' => ['localId' => 'a', 'state' => 'TODO'], 'content' => [['type' => 'text', 'text' => 'open']]],
-                ['type' => 'taskItem', 'attrs' => ['localId' => 'b', 'state' => 'DONE'], 'content' => [
+                ['type' => 'taskItem', 'attrs' => ['state' => 'TODO', 'localId' => 'a'], 'content' => [['type' => 'text', 'text' => 'open']]],
+                ['type' => 'taskItem', 'attrs' => ['state' => 'DONE', 'localId' => 'b'], 'content' => [
                     ['type' => 'text', 'text' => 'closed by '],
                     ['type' => 'mention', 'attrs' => ['id' => '123', 'text' => '@DarkVador']],
                 ]],

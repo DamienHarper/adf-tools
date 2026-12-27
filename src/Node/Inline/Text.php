@@ -4,58 +4,47 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Inline;
 
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\InlineNode;
+use DH\Adf\Node\Mark\Annotation;
+use DH\Adf\Node\Mark\BackgroundColor;
+use DH\Adf\Node\Mark\Code;
+use DH\Adf\Node\Mark\Em;
+use DH\Adf\Node\Mark\Link;
+use DH\Adf\Node\Mark\Strike;
+use DH\Adf\Node\Mark\Strong;
+use DH\Adf\Node\Mark\Subsup;
+use DH\Adf\Node\Mark\TextColor;
+use DH\Adf\Node\Mark\Underline;
 use DH\Adf\Node\MarkNode;
 
 /**
+ * Text, with its marks.
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/text
  */
-class Text extends InlineNode
+final class Text extends InlineNode
 {
-    protected string $type = 'text';
-    private readonly string $text;
-    private array $marks = [];
+    public const string TYPE = 'text';
 
-    public function __construct(string $text, MarkNode ...$marks)
+    protected const array ALLOWED_MARKS = [
+        Annotation::class,
+        BackgroundColor::class,
+        Code::class,
+        Em::class,
+        Link::class,
+        Strike::class,
+        Strong::class,
+        Subsup::class,
+        TextColor::class,
+        Underline::class,
+    ];
+
+    protected const bool HAS_LOCAL_ID = false;
+
+    public function __construct(private string $text, MarkNode ...$marks)
     {
-        $this->text = $text;
-
-        foreach ($marks as $mark) {
-            $this->addMark($mark);
-        }
-    }
-
-    public function jsonSerialize(): array
-    {
-        $result = parent::jsonSerialize();
-        if ($this->marks) {
-            $result['marks'] = $this->marks;
-        }
-        $result['text'] = $this->text;
-
-        return $result;
-    }
-
-    public function getMarks(): array
-    {
-        return $this->marks;
-    }
-
-    public static function load(array $data): self
-    {
-        self::checkNodeData(static::class, $data, ['text']);
-
-        $args = [];
-        if (\array_key_exists('marks', $data)) {
-            foreach ($data['marks'] as $nodeData) {
-                $class = self::getNodeClass($nodeData);
-                $node = $class::load($nodeData);
-                \assert($node instanceof MarkNode);
-                $args[] = $node;
-            }
-        }
-
-        return new self($data['text'], ...$args);
+        $this->mark(...$marks);
     }
 
     public function getText(): string
@@ -63,8 +52,30 @@ class Text extends InlineNode
         return $this->text;
     }
 
-    protected function addMark(MarkNode $mark): void
+    #[\Override]
+    public function jsonSerialize(): array
     {
-        $this->marks[] = $mark;
+        return parent::jsonSerialize() + ['text' => $this->text];
+    }
+
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self('');
+    }
+
+    #[\Override]
+    protected static function hydrate(array $data, bool $strict): static
+    {
+        $text = $data['text'] ?? null;
+
+        if (!\is_string($text)) {
+            throw new \InvalidArgumentException('Missing "text" key in the data of a text.');
+        }
+
+        $node = parent::hydrate($data, $strict);
+        $node->text = $text;
+
+        return $node;
     }
 }

@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace DH\Adf\Builder;
 
 use DH\Adf\Node\Block\BulletList;
+use DH\Adf\Node\Node;
 
 trait BulletListBuilder
 {
-    use BuilderInterface;
-
-    public function bulletlist(): BulletList
+    /**
+     * Adds a bullet list.
+     *
+     * @return BulletList<static>
+     */
+    public function bulletList(): BulletList
     {
-        $block = new BulletList($this);
-        $this->append($block);
+        /** @var BulletList<static> $node */
+        $node = new BulletList();
+        $this->append($node);
 
-        return $block;
+        return $node;
     }
+
+    abstract public function append(Node ...$nodes): static;
 }

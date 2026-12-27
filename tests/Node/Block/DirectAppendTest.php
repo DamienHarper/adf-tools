@@ -176,7 +176,7 @@ final class DirectAppendTest extends TestCase
     public function testIllegalAppend(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid content type "panel" for block node "paragraph".');
+        $this->expectExceptionMessage('Invalid content type "panel" for node "paragraph".');
 
         new Document()
             ->append(

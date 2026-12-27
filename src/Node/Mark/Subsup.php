@@ -4,36 +4,46 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Mark;
 
+use DH\Adf\Enum\SubsupType;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\MarkNode;
 
 /**
+ * Subscript or superscript.
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/marks/subsup
  */
-class Subsup extends MarkNode
+final class Subsup extends MarkNode
 {
-    protected string $type = 'subsup';
+    public const string TYPE = 'subsup';
 
+    private readonly SubsupType $subType;
+
+    /**
+     * @param string|SubsupType $subType Subscript or superscript
+     */
     public function __construct(
-        private readonly string $subType = 'sup',
-    ) {}
-
-    public static function load(array $data): self
-    {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['type'], $data['attrs']);
-
-        return new self($data['attrs']['type'] ?? 'sup');
+        string|SubsupType $subType = SubsupType::Sup,
+    ) {
+        $this->subType = self::toEnum(SubsupType::class, $subType);
     }
 
-    public function getType(): string
+    public function getSubType(): SubsupType
     {
         return $this->subType;
     }
 
-    protected function attrs(): array
+    #[\Override]
+    protected function attributes(): array
     {
         return [
             'type' => $this->subType,
         ];
+    }
+
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self($attributes->requiredString('type'));
     }
 }

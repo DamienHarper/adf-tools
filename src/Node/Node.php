@@ -4,178 +4,173 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node;
 
-use DH\Adf\Node\Block\Blockquote;
-use DH\Adf\Node\Block\BulletList;
-use DH\Adf\Node\Block\CodeBlock;
-use DH\Adf\Node\Block\Document;
-use DH\Adf\Node\Block\Expand;
-use DH\Adf\Node\Block\Heading;
-use DH\Adf\Node\Block\MediaGroup;
-use DH\Adf\Node\Block\MediaSingle;
-use DH\Adf\Node\Block\OrderedList;
-use DH\Adf\Node\Block\Panel;
-use DH\Adf\Node\Block\Paragraph;
-use DH\Adf\Node\Block\Rule;
-use DH\Adf\Node\Block\Table;
-use DH\Adf\Node\Block\TaskList;
-use DH\Adf\Node\Child\ListItem;
-use DH\Adf\Node\Child\Media;
-use DH\Adf\Node\Child\TableCell;
-use DH\Adf\Node\Child\TableHeader;
-use DH\Adf\Node\Child\TableRow;
-use DH\Adf\Node\Child\TaskItem;
-use DH\Adf\Node\Inline\Date;
-use DH\Adf\Node\Inline\Emoji;
-use DH\Adf\Node\Inline\Extension;
-use DH\Adf\Node\Inline\Hardbreak;
-use DH\Adf\Node\Inline\InlineCard;
-use DH\Adf\Node\Inline\Mention;
-use DH\Adf\Node\Inline\Status;
-use DH\Adf\Node\Inline\Text;
-use DH\Adf\Node\Mark\Code;
-use DH\Adf\Node\Mark\Em;
-use DH\Adf\Node\Mark\Link;
-use DH\Adf\Node\Mark\Strike;
-use DH\Adf\Node\Mark\Strong;
-use DH\Adf\Node\Mark\Subsup;
-use DH\Adf\Node\Mark\TextColor;
-use DH\Adf\Node\Mark\Underline;
-
 /**
- * @see https://unpkg.com/@atlaskit/adf-schema@23.1.0/dist/json-schema/v1/full.json
+ * Node of a document.
+ *
+ * @template-covariant TParent of Node = Node
+ *
+ * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/
  */
-abstract class Node implements \JsonSerializable
+abstract class Node extends Element
 {
-    public const NODE_MAPPING = [
-        // block nodes
-        'doc' => Document::class,
-        'blockquote' => Blockquote::class,
-        'bulletList' => BulletList::class,
-        'taskList' => TaskList::class,
-        'codeBlock' => CodeBlock::class,
-        'heading' => Heading::class,
-        'mediaGroup' => MediaGroup::class,
-        'mediaSingle' => MediaSingle::class,
-        'orderedList' => OrderedList::class,
-        'panel' => Panel::class,
-        'paragraph' => Paragraph::class,
-        'rule' => Rule::class,
-        'table' => Table::class,
-        'expand' => Expand::class,
+    /**
+     * Marks the ADF schema allows on the node.
+     *
+     * @var list<class-string<MarkNode>>
+     */
+    protected const array ALLOWED_MARKS = [];
 
-        // child nodes
-        'listItem' => ListItem::class,
-        'taskItem' => TaskItem::class,
-        'tableCell' => TableCell::class,
-        'tableHeader' => TableHeader::class,
-        'tableRow' => TableRow::class,
-        'media' => Media::class,
-        'inlineCard' => InlineCard::class,
-        'extension' => Extension::class,
+    protected const bool HAS_LOCAL_ID = true;
 
-        // inline nodes
-        'emoji' => Emoji::class,
-        'hardBreak' => Hardbreak::class,
-        'mention' => Mention::class,
-        'text' => Text::class,
-        'status' => Status::class,
-        'date' => Date::class,
+    /**
+     * Whether the ADF schema requires a local ID, which can be empty.
+     */
+    protected const bool REQUIRES_LOCAL_ID = false;
 
-        // mark nodes
-        'em' => Em::class,
-        'strong' => Strong::class,
-        'code' => Code::class,
-        'strike' => Strike::class,
-        'subsup' => Subsup::class,
-        'underline' => Underline::class,
-        'link' => Link::class,
-        'textColor' => TextColor::class,
-    ];
+    /** @var null|TParent */
+    private ?self $parent = null;
 
-    protected string $type;
+    private ?string $localId = null;
 
-    public function __construct(
-        protected ?self $parent = null,
-    ) {}
+    /** @var list<MarkNode> */
+    private array $marks = [];
 
-    public function end(): ?self
+    /**
+     * Returns the node this one was added to.
+     *
+     * @return null|TParent
+     */
+    public function getParent(): ?self
     {
         return $this->parent;
     }
 
-    public function toJson(): string
+    /**
+     * Returns the node this one was added to, to go on with its content.
+     *
+     * @return TParent
+     */
+    public function end(): self
     {
-        return json_encode($this, JSON_THROW_ON_ERROR);
+        return $this->parent ?? throw new \LogicException(\sprintf('This "%s" node has no parent.', $this->getType()));
     }
 
+    /**
+     * Returns the identifier of the node in the document.
+     */
+    public function getLocalId(): ?string
+    {
+        return $this->localId;
+    }
+
+    public function setLocalId(?string $localId): static
+    {
+        if (null !== $localId && !static::HAS_LOCAL_ID) {
+            throw new \InvalidArgumentException(\sprintf('A "%s" node has no local ID.', $this->getType()));
+        }
+
+        $this->localId = $localId;
+
+        return $this;
+    }
+
+    /**
+     * @return list<MarkNode>
+     */
+    public function getMarks(): array
+    {
+        return $this->marks;
+    }
+
+    /**
+     * Adds marks to the node.
+     *
+     * @throws \InvalidArgumentException when the ADF schema does not allow a mark on the node
+     */
+    public function mark(MarkNode ...$marks): static
+    {
+        foreach ($marks as $mark) {
+            if (!\in_array($mark::class, static::ALLOWED_MARKS, true)) {
+                throw new \InvalidArgumentException(\sprintf('Invalid mark "%s" for node "%s".', $mark->getType(), $this->getType()));
+            }
+
+            $this->marks[] = $mark;
+        }
+
+        return $this;
+    }
+
+    #[\Override]
+    public function getAttributes(): array
+    {
+        $localId = $this->localId ?? (static::REQUIRES_LOCAL_ID ? '' : null);
+
+        return parent::getAttributes() + (null === $localId ? [] : ['localId' => $localId]);
+    }
+
+    #[\Override]
     public function jsonSerialize(): array
     {
-        $result = [
-            'type' => $this->type,
-        ];
+        return parent::jsonSerialize() + ([] === $this->marks ? [] : ['marks' => $this->marks]);
+    }
 
-        $attrs = $this->attrs();
-        if (\count($attrs) > 0) {
-            $result['attrs'] = $attrs;
+    #[\Override]
+    protected static function hydrate(array $data, bool $strict): static
+    {
+        $attributes = self::arrayOf($data, 'attrs');
+        $localId = static::HAS_LOCAL_ID ? new Attributes(static::TYPE, $attributes)->string('localId') : null;
+
+        if (static::HAS_LOCAL_ID) {
+            unset($attributes['localId']);
         }
 
-        return $result;
+        $node = parent::hydrate(['attrs' => $attributes] + $data, $strict);
+        $node->localId = $localId;
+        $node->loadMarks($data, $strict);
+
+        return $node;
     }
 
-    public static function load(array $data): self
+    /**
+     * Loads any node, whatever its type.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    protected static function loadNode(array $data, bool $strict): self
     {
-        self::checkNodeData(static::class, $data);
+        $type = self::typeOf($data);
+        $class = Schema::NODES[$type] ?? null;
 
-        if (static::class !== self::NODE_MAPPING[$data['type']]) {
-            throw new \InvalidArgumentException(\sprintf('Invalid data for "%s" node type', $data['type']));
+        if ($strict) {
+            return null === $class ? throw new \InvalidArgumentException(\sprintf('Unknown node type "%s".', $type)) : $class::load($data, true);
         }
 
-        $class = self::NODE_MAPPING[$data['type']];
-
-        return new $class();
-    }
-
-    public function getType(): string
-    {
-        return $this->type;
-    }
-
-    protected function attrs(): array
-    {
-        return [];
-    }
-
-    protected static function checkRequiredKeys(array $keys, array $data): void
-    {
-        foreach ($keys as $key) {
-            if (!\array_key_exists($key, $data)) {
-                throw new \InvalidArgumentException(\sprintf('Missing "%s" key in node data.', $key));
-            }
+        try {
+            return null === $class ? UnknownNode::load($data) : $class::load($data);
+        } catch (\InvalidArgumentException) {
+            return UnknownNode::load($data);
         }
     }
 
     /**
-     * Returns the class of the node described by the given data.
-     *
-     * @return class-string<self>
+     * @param array<array-key, mixed> $data
      */
-    protected static function getNodeClass(array $data): string
+    protected function loadMarks(array $data, bool $strict): void
     {
-        self::checkRequiredKeys(['type'], $data);
+        foreach (self::listOf($data, 'marks') as $markData) {
+            $mark = MarkNode::loadMark($markData, $strict);
 
-        if (!isset(self::NODE_MAPPING[$data['type']])) {
-            throw new \InvalidArgumentException(\sprintf('Unsupported node type "%s".', $data['type']));
+            if ($strict) {
+                $this->mark($mark);
+            } else {
+                $this->marks[] = $mark;
+            }
         }
-
-        return self::NODE_MAPPING[$data['type']];
     }
 
-    protected static function checkNodeData(string $class, array $data, array $keys = []): void
+    protected function setParent(self $parent): void
     {
-        self::checkRequiredKeys(array_merge(['type'], $keys), $data);
-
-        if (static::class !== self::getNodeClass($data)) {
-            throw new \InvalidArgumentException(\sprintf('Invalid data for "%s" node type', $data['type']));
-        }
+        // the builders tell the type of the parent
+        $this->parent = $parent; // @phpstan-ignore assign.propertyType
     }
 }

@@ -4,72 +4,34 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Inline;
 
-use DH\Adf\Node\BlockNode;
+use DH\Adf\Enum\UserType;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\InlineNode;
 
 /**
+ * Mention of a user.
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/mention
  */
-class Mention extends InlineNode
+final class Mention extends InlineNode
 {
-    public const ACCESS_LEVEL_NONE = 'NONE';
-    public const ACCESS_LEVEL_SITE = 'SITE';
-    public const ACCESS_LEVEL_APPLICATION = 'APPLICATION';
-    public const ACCESS_LEVEL_CONTAINER = 'CONTAINER';
+    public const string TYPE = 'mention';
 
-    public const USER_TYPE_DEFAULT = 'DEFAULT';
-    public const USER_TYPE_SPECIAL = 'SPECIAL';
-    public const USER_TYPE_APP = 'APP';
+    private readonly ?UserType $userType;
 
-    protected string $type = 'mention';
-    private readonly string $id;
-    private readonly string $text;
-    private readonly ?string $accessLevel;
-    private readonly ?string $userType;
-
-    public function __construct(string $id, string $text = '', ?string $accessLevel = null, ?string $userType = null)
-    {
-        if (null !== $accessLevel && !\in_array($accessLevel, [
-            self::ACCESS_LEVEL_NONE,
-            self::ACCESS_LEVEL_SITE,
-            self::ACCESS_LEVEL_APPLICATION,
-            self::ACCESS_LEVEL_CONTAINER,
-            '',
-        ], true)) {
-            throw new \InvalidArgumentException('Invalid access level');
-        }
-
-        if (null !== $userType && !\in_array($userType, [
-            self::USER_TYPE_DEFAULT,
-            self::USER_TYPE_SPECIAL,
-            self::USER_TYPE_APP,
-            //            '',
-        ], true)) {
-            throw new \InvalidArgumentException('Invalid user type');
-        }
-
-        $this->id = $id;
-        $this->text = $text;
-        $this->accessLevel = $accessLevel;
-        $this->userType = $userType;
-    }
-
-    public static function load(array $data, ?BlockNode $parent = null): self
-    {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['id'], $data['attrs']);
-
-        return new self(
-            $data['attrs']['id'],
-            $data['attrs']['text'] ?? '',
-            $data['attrs']['accessLevel'] ?? null,
-            $data['attrs']['userType'] ?? null
-        );
-    }
-
-    public function getType(): string
-    {
-        return $this->type;
+    /**
+     * @param string               $id          Identifier of the user (Atlassian account ID)
+     * @param null|string          $text        Name of the user, with its `@`
+     * @param null|string          $accessLevel Access of the user to the document: `NONE`, `SITE`, `APPLICATION` or `CONTAINER`
+     * @param null|string|UserType $userType    Type of the user
+     */
+    public function __construct(
+        private readonly string $id,
+        private readonly ?string $text = null,
+        private readonly ?string $accessLevel = null,
+        string|UserType|null $userType = null,
+    ) {
+        $this->userType = self::toEnum(UserType::class, $userType);
     }
 
     public function getId(): string
@@ -77,7 +39,7 @@ class Mention extends InlineNode
         return $this->id;
     }
 
-    public function getText(): string
+    public function getText(): ?string
     {
         return $this->text;
     }
@@ -87,28 +49,30 @@ class Mention extends InlineNode
         return $this->accessLevel;
     }
 
-    public function getUserType(): ?string
+    public function getUserType(): ?UserType
     {
         return $this->userType;
     }
 
-    protected function attrs(): array
+    #[\Override]
+    protected function attributes(): array
     {
-        $attrs = parent::attrs();
-        $attrs['id'] = $this->id;
+        return [
+            'id' => $this->id,
+            'text' => $this->text,
+            'accessLevel' => $this->accessLevel,
+            'userType' => $this->userType,
+        ];
+    }
 
-        if ('' !== $this->text) {
-            $attrs['text'] = $this->text;
-        }
-
-        if (null !== $this->accessLevel) {
-            $attrs['accessLevel'] = $this->accessLevel;
-        }
-
-        if (null !== $this->userType) {
-            $attrs['userType'] = $this->userType;
-        }
-
-        return $attrs;
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self(
+            $attributes->requiredString('id'),
+            $attributes->string('text'),
+            $attributes->string('accessLevel'),
+            $attributes->string('userType'),
+        );
     }
 }

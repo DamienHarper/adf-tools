@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DH\Adf\Tests\Node\Block;
 
+use DH\Adf\Enum\PanelType;
 use DH\Adf\Node\Block\Panel;
 use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,7 @@ final class PanelTest extends TestCase
 
     public function testEmptyPanel(): void
     {
-        $doc = new Panel(Panel::INFO)->toJson();
+        $doc = new Panel(PanelType::Info)->toJson();
 
         $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'panel',
@@ -36,7 +37,7 @@ final class PanelTest extends TestCase
 
     public function testPanelWithText(): void
     {
-        $doc = new Panel(Panel::INFO)
+        $doc = new Panel(PanelType::Info)
             ->paragraph()
             ->text('Here is a panel with some text.')
             ->end()
@@ -64,7 +65,7 @@ final class PanelTest extends TestCase
 
     public function testPanelWithEmoji(): void
     {
-        $doc = new Panel(Panel::INFO)
+        $doc = new Panel(PanelType::Info)
             ->paragraph()
             ->emoji('smile', '123', 'text')
             ->end()

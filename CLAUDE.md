@@ -8,8 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 format of the rich texts of Jira and Confluence. Active development targets **2.x** on `main` (PHP ≥ 8.4, no runtime
 dependency, PHPUnit 13). `1.x` (PHP ≥ 8.1) receives fixes: open their pull requests against the `1.x` branch.
 
-The reference for the format is the JSON schema Atlassian publishes on npm (`@atlaskit/adf-schema`,
-`dist/json-schema/v1/full.json`): check a node, an attribute or an allowed child against it, never from memory.
+The reference for the format is the JSON schema Atlassian publishes on npm (`@atlaskit/adf-schema`), copied in
+`tests/Schema/adf-schema.json`: check a node, an attribute or an allowed child against it, never from memory.
 
 ## Commands
 
@@ -18,6 +18,7 @@ The reference for the format is the JSON schema Atlassian publishes on npm (`@at
 composer test                              # all tests, no coverage
 composer test:coverage                     # with Xdebug coverage
 vendor/bin/phpunit --filter=LoadTest       # single test class
+composer schema:update                     # copy the latest ADF schema into tests/Schema, then run the tests
 ```
 
 ### Code quality
@@ -65,10 +66,27 @@ updated by Dependabot after a cooldown of 7 days (security fixes too: GitHub rai
 hand when one is announced): never a tag nor a branch. The job "Build & Tests" is the check required by the protection
 of `main`: keep its name.
 
+## Architecture
+
+- `Node\Element` (type, attributes, JSON) is the base of `Node\Node` (parent, marks, local ID) and `Node\MarkNode`.
+  `Node\BlockNode` has a content, `Node\InlineNode` lives in a text. Final classes in `Node\Block`, `Node\Child` (only in a
+  given parent), `Node\Inline` and `Node\Mark`.
+- A node declares `TYPE`, `ALLOWED_CONTENT`, `ALLOWED_MARKS`, `attributes()` (every attribute of the schema, null when missing)
+  and `create()` (from typed `Attributes`). `Node\Schema` maps the types to the classes. `tests/Schema/SchemaTest` compares
+  all of it with the ADF schema: a new node or attribute of the schema makes it fail, and says what to add.
+- **Loading** (`Document::load()`, `Document::fromJson()`) is lenient: what this library does not know, or finds invalid, is
+  kept as `UnknownNode`, `UnknownMark` or extra attributes, and serialized as it was. `strict: true` throws instead.
+  **Building** (`append()`, `mark()`, constructors) always checks.
+- `Enum\` holds the closed lists of values; arguments accept the enum or its value, getters return the enum.
+- `Builder\` holds one trait per node, used by the nodes it is allowed in. They return the child (`Paragraph<static>`), and
+  `end()` its parent: the generics keep the type of the parents, checked by PHPStan in `tests/Types/`.
+- `Exporter\AbstractExporter` walks through a document, applies the custom renderers and the marks; an exporter implements
+  `renderNode()` and `renderMark()`.
+
 ## Security
 
 A document comes from the users of Jira or Confluence: its values are untrusted. An exporter escapes every value it
-writes and checks URLs and colors against an allowlist (`tests/Exporter/Html/HtmlSafetyTest.php`).
+writes and checks URLs and colors against an allowlist (`tests/Exporter/HtmlSafetyTest.php`).
 
 ## Testing conventions
 
@@ -80,5 +98,5 @@ writes and checks URLs and colors against an allowlist (`tests/Exporter/Html/Htm
 
 - **php-cs-fixer**, **phpstan**, and **rector** each have their own isolated Composer project under `tools/`. Never run
   them directly via `vendor/bin/`: use the `composer` scripts or the `tools/` paths.
-- PHPStan runs at level max on `src/` with 100% type coverage.
+- PHPStan runs at level max on `src/` and `tests/Types/` with 100% type coverage.
 - `composer.lock` is git-ignored; the Docker targets delete it before installing.

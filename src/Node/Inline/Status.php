@@ -4,56 +4,40 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Inline;
 
+use DH\Adf\Enum\StatusColor;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\InlineNode;
 
 /**
- * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/text
+ * Colored label.
+ *
+ * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/status
  */
-class Status extends InlineNode
+final class Status extends InlineNode
 {
-    public const COLOR_NEUTRAL = 'neutral';
-    public const COLOR_GREEN = 'green';
-    public const COLOR_PURPLE = 'purple';
-    public const COLOR_BLUE = 'blue';
-    public const COLOR_RED = 'red';
-    public const COLOR_YELLOW = 'yellow';
+    public const string TYPE = 'status';
 
-    protected string $type = 'status';
-    private readonly string $text;
     private readonly string $color;
-    private readonly ?string $localId;
-    private readonly ?string $style;
 
-    public function __construct(string $text, string $color, ?string $localId = null, ?string $style = null)
-    {
-        if (!\in_array($color, [
-            self::COLOR_NEUTRAL,
-            self::COLOR_GREEN,
-            self::COLOR_PURPLE,
-            self::COLOR_BLUE,
-            self::COLOR_RED,
-            self::COLOR_YELLOW,
-        ], true)) {
-            throw new \InvalidArgumentException('Invalid color');
+    /**
+     * @param string             $text    Label
+     * @param StatusColor|string $color   Named color, or `#rrggbb`
+     * @param null|string        $localId Identifier of the node in the document
+     * @param null|string        $style   Style of the label
+     */
+    public function __construct(
+        private readonly string $text,
+        StatusColor|string $color = StatusColor::Neutral,
+        ?string $localId = null,
+        private readonly ?string $style = null,
+    ) {
+        $color = $color instanceof StatusColor ? $color->value : $color;
+        if (null === StatusColor::tryFrom($color) && 1 !== preg_match('/^#[0-9a-f]{6}$/iD', $color)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid status color "%s".', $color));
         }
 
-        $this->text = $text;
         $this->color = $color;
-        $this->localId = $localId;
-        $this->style = $style;
-    }
-
-    public static function load(array $data): self
-    {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['text', 'color'], $data['attrs']);
-
-        return new self(
-            $data['attrs']['text'],
-            $data['attrs']['color'],
-            $data['attrs']['localId'] ?? null,
-            $data['attrs']['style'] ?? null
-        );
+        $this->setLocalId($localId);
     }
 
     public function getText(): string
@@ -66,29 +50,28 @@ class Status extends InlineNode
         return $this->color;
     }
 
-    public function getLocalId(): ?string
-    {
-        return $this->localId;
-    }
-
     public function getStyle(): ?string
     {
         return $this->style;
     }
 
-    protected function attrs(): array
+    #[\Override]
+    protected function attributes(): array
     {
-        $attrs = parent::attrs();
-        $attrs['text'] = $this->text;
-        $attrs['color'] = $this->color;
+        return [
+            'text' => $this->text,
+            'color' => $this->color,
+            'style' => $this->style,
+        ];
+    }
 
-        if (null !== $this->localId) {
-            $attrs['localId'] = $this->localId;
-        }
-        if (null !== $this->style) {
-            $attrs['style'] = $this->style;
-        }
-
-        return $attrs;
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self(
+            $attributes->requiredString('text'),
+            $attributes->requiredString('color'),
+            style: $attributes->string('style'),
+        );
     }
 }

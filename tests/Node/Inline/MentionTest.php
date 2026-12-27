@@ -14,13 +14,6 @@ use PHPUnit\Framework\TestCase;
 #[Small]
 final class MentionTest extends TestCase
 {
-    public function testInvalidAccessLevel(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-
-        new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', 'wow')->toJson();
-    }
-
     public function testInvalidUserType(): void
     {
         $this->expectException(\InvalidArgumentException::class);
@@ -44,7 +37,7 @@ final class MentionTest extends TestCase
 
     public function testMentionWithUserType(): void
     {
-        $block = new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', null, Mention::USER_TYPE_APP);
+        $block = new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', null, 'APP');
         $doc = $block->toJson();
 
         $this->assertJsonStringEqualsJsonString($doc, json_encode([
@@ -59,7 +52,7 @@ final class MentionTest extends TestCase
 
     public function testMentionWithAccessLevel(): void
     {
-        $block = new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', Mention::ACCESS_LEVEL_APPLICATION);
+        $block = new Mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', 'APPLICATION');
         $doc = $block->toJson();
 
         $this->assertJsonStringEqualsJsonString($doc, json_encode([

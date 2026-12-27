@@ -4,91 +4,92 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Block;
 
+use DH\Adf\Builder\CaptionBuilder;
 use DH\Adf\Builder\MediaBuilder;
+use DH\Adf\Enum\MediaLayout;
+use DH\Adf\Enum\MediaWidthType;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\BlockNode;
+use DH\Adf\Node\Child\Caption;
 use DH\Adf\Node\Child\Media;
+use DH\Adf\Node\Mark\Link;
+use DH\Adf\Node\Node;
 
 /**
+ * Single media, with its layout and its caption.
+ *
+ * @template-covariant TParent of Node = Node
+ *
+ * @extends BlockNode<TParent>
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/mediaSingle
  */
-class MediaSingle extends BlockNode implements \JsonSerializable
+final class MediaSingle extends BlockNode
 {
+    use CaptionBuilder;
     use MediaBuilder;
 
-    public const LAYOUT_WRAP_LEFT = 'wrap-left';
-    public const LAYOUT_CENTER = 'center';
-    public const LAYOUT_WRAP_RIGHT = 'wrap-right';
-    public const LAYOUT_WIDE = 'wide';
-    public const LAYOUT_FULL_WIDTH = 'full-width';
-    public const LAYOUT_ALIGN_START = 'align-start';
-    public const LAYOUT_ALIGN_END = 'align-end';
+    public const string TYPE = 'mediaSingle';
 
-    protected string $type = 'mediaSingle';
-    protected array $allowedContentTypes = [
+    protected const array ALLOWED_CONTENT = [
+        Caption::class,
         Media::class,
     ];
-    private string $layout;
-    private ?float $width;
 
-    public function __construct(string $layout, ?float $width = null, ?BlockNode $parent = null)
-    {
-        if (!\in_array($layout, [
-            self::LAYOUT_WRAP_LEFT,
-            self::LAYOUT_CENTER,
-            self::LAYOUT_WRAP_RIGHT,
-            self::LAYOUT_WIDE,
-            self::LAYOUT_FULL_WIDTH,
-            self::LAYOUT_ALIGN_START,
-            self::LAYOUT_ALIGN_END,
-        ], true)) {
-            throw new \InvalidArgumentException(\sprintf('Invalid layout "%s"', $layout));
-        }
+    protected const array ALLOWED_MARKS = [
+        Link::class,
+    ];
 
-        parent::__construct($parent);
-        $this->layout = $layout;
+    private readonly ?MediaLayout $layout;
 
-        if (\is_float($width)) {
-            $width = round($width, 2);
-        }
-        $this->width = $width;
+    private readonly ?MediaWidthType $widthType;
+
+    /**
+     * @param null|MediaLayout|string    $layout    Layout of the media
+     * @param null|float|int             $width     Width of the media, in the unit of `widthType`
+     * @param null|MediaWidthType|string $widthType Unit of the width, a percentage by default
+     */
+    public function __construct(
+        MediaLayout|string|null $layout = null,
+        private readonly float|int|null $width = null,
+        MediaWidthType|string|null $widthType = null,
+    ) {
+        $this->layout = self::toEnum(MediaLayout::class, $layout);
+        $this->widthType = self::toEnum(MediaWidthType::class, $widthType);
     }
 
-    public static function load(array $data, ?BlockNode $parent = null): self
-    {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['layout'], $data['attrs']);
-
-        $node = new self(
-            $data['attrs']['layout'],
-            isset($data['attrs']['width']) ? (float) $data['attrs']['width'] : null,
-            $parent
-        );
-
-        $node->loadContent($data);
-
-        return $node;
-    }
-
-    public function getLayout(): string
+    public function getLayout(): ?MediaLayout
     {
         return $this->layout;
     }
 
-    public function getWidth(): ?float
+    public function getWidth(): float|int|null
     {
         return $this->width;
     }
 
-    protected function attrs(): array
+    public function getWidthType(): ?MediaWidthType
     {
-        $attrs = parent::attrs();
+        return $this->widthType;
+    }
 
-        $attrs['layout'] = $this->layout;
+    #[\Override]
+    protected function attributes(): array
+    {
+        return [
+            'layout' => $this->layout,
+            'width' => $this->width,
+            'widthType' => $this->widthType,
+        ];
+    }
 
-        if (null !== $this->width) {
-            $attrs['width'] = $this->width;
-        }
-
-        return $attrs;
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self(
+            $attributes->string('layout'),
+            $attributes->number('width'),
+            $attributes->string('widthType'),
+        );
     }
 }

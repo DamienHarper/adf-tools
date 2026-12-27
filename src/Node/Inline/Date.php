@@ -4,25 +4,30 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Inline;
 
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\InlineNode;
 
 /**
- * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/text
+ * Date.
+ *
+ * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/date
  */
-class Date extends InlineNode
+final class Date extends InlineNode
 {
-    protected string $type = 'date';
+    public const string TYPE = 'date';
 
-    public function __construct(
-        private readonly string $timestamp,
-    ) {}
+    private readonly string $timestamp;
 
-    public static function load(array $data): self
+    /**
+     * @param \DateTimeInterface|int|string $date Date (its time is left out), or timestamp in milliseconds of midnight UTC
+     */
+    public function __construct(\DateTimeInterface|int|string $date)
     {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['timestamp'], $data['attrs']);
+        if ($date instanceof \DateTimeInterface) {
+            $date = new \DateTimeImmutable($date->format('Y-m-d'), new \DateTimeZone('UTC'))->getTimestamp() * 1_000;
+        }
 
-        return new self($data['attrs']['timestamp']);
+        $this->timestamp = (string) $date;
     }
 
     public function getTimestamp(): string
@@ -30,10 +35,25 @@ class Date extends InlineNode
         return $this->timestamp;
     }
 
-    protected function attrs(): array
+    /**
+     * Returns the date, at midnight UTC.
+     */
+    public function getDate(): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable('@'.intdiv((int) $this->timestamp, 1_000));
+    }
+
+    #[\Override]
+    protected function attributes(): array
     {
         return [
             'timestamp' => $this->timestamp,
         ];
+    }
+
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self(\is_int($attributes->get('timestamp')) ? $attributes->requiredInt('timestamp') : $attributes->requiredString('timestamp'));
     }
 }

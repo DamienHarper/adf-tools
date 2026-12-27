@@ -4,36 +4,41 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Mark;
 
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\MarkNode;
 
 /**
+ * Color of a text.
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/marks/textColor
  */
-class TextColor extends MarkNode
+final class TextColor extends MarkNode
 {
-    protected string $type = 'textColor';
+    public const string TYPE = 'textColor';
 
+    /**
+     * @param string $color Color, such as `#ff5630`
+     */
     public function __construct(
-        private readonly string $color = 'black',
+        private readonly string $color,
     ) {}
-
-    public static function load(array $data): self
-    {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['color'], $data['attrs']);
-
-        return new self($data['attrs']['color'] ?? 'black');
-    }
 
     public function getColor(): string
     {
         return $this->color;
     }
 
-    protected function attrs(): array
+    #[\Override]
+    protected function attributes(): array
     {
         return [
             'color' => $this->color,
         ];
+    }
+
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self($attributes->requiredString('color'));
     }
 }

@@ -5,103 +5,99 @@ declare(strict_types=1);
 namespace DH\Adf\Node\Block;
 
 use DH\Adf\Builder\TableRowBuilder;
+use DH\Adf\Enum\TableDisplayMode;
+use DH\Adf\Enum\TableLayout;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Child\TableRow;
+use DH\Adf\Node\Mark\Fragment;
+use DH\Adf\Node\Node;
 
 /**
+ * Table.
+ *
+ * @template-covariant TParent of Node = Node
+ *
+ * @extends BlockNode<TParent>
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/table
  */
-class Table extends BlockNode
+final class Table extends BlockNode
 {
     use TableRowBuilder;
 
-    public const LAYOUT_DEFAULT = 'default';
-    public const LAYOUT_FULL_WIDTH = 'full-width';
-    public const LAYOUT_WIDE = 'wide';
+    public const string TYPE = 'table';
 
-    public const LAYOUT_START = 'align-start';
-    public const LAYOUT_CENTER = 'center';
-    public const LAYOUT_END = 'align-end';
-
-    protected string $type = 'table';
-    protected array $allowedContentTypes = [
+    protected const array ALLOWED_CONTENT = [
         TableRow::class,
     ];
-    private string $layout;
-    private bool $isNumberColumnEnabled;
-    private ?string $localId;
-    private ?float $width;
 
-    public function __construct(string $layout = self::LAYOUT_DEFAULT, bool $isNumberColumnEnabled = false, ?float $width = null, ?string $localId = null, ?BlockNode $parent = null)
-    {
-        if (!\in_array($layout, [
-            self::LAYOUT_DEFAULT,
-            self::LAYOUT_FULL_WIDTH,
-            self::LAYOUT_WIDE,
-            self::LAYOUT_START,
-            self::LAYOUT_CENTER,
-            self::LAYOUT_END,
-        ], true)) {
-            throw new \InvalidArgumentException(\sprintf('Invalid layout "%s"', $layout));
-        }
+    protected const array ALLOWED_MARKS = [
+        Fragment::class,
+    ];
 
-        parent::__construct($parent);
-        $this->layout = $layout;
-        $this->isNumberColumnEnabled = $isNumberColumnEnabled;
-        $this->localId = $localId;
+    private readonly ?TableLayout $layout;
 
-        if (null !== $width) {
-            $width = abs($width);
-        }
-        $this->width = $width;
+    private readonly ?TableDisplayMode $displayMode;
+
+    /**
+     * @param null|string|TableLayout      $layout                Layout of the table
+     * @param null|bool                    $isNumberColumnEnabled Whether the rows are numbered
+     * @param null|float|int               $width                 Width of the table, in pixels
+     * @param null|string                  $localId               Identifier of the node in the document
+     * @param null|string|TableDisplayMode $displayMode           Whether the columns shrink on a narrow screen
+     */
+    public function __construct(
+        string|TableLayout|null $layout = null,
+        private readonly ?bool $isNumberColumnEnabled = null,
+        private readonly float|int|null $width = null,
+        ?string $localId = null,
+        string|TableDisplayMode|null $displayMode = null,
+    ) {
+        $this->layout = self::toEnum(TableLayout::class, $layout);
+        $this->displayMode = self::toEnum(TableDisplayMode::class, $displayMode);
+        $this->setLocalId($localId);
     }
 
-    public static function load(array $data, ?BlockNode $parent = null): self
-    {
-        self::checkNodeData(static::class, $data);
-
-        $node = new self(
-            $data['attrs']['layout'] ?? self::LAYOUT_DEFAULT,
-            (bool) ($data['attrs']['isNumberColumnEnabled'] ?? false),
-            $data['attrs']['width'] ?? null,
-            $data['attrs']['localId'] ?? null,
-            $parent
-        );
-
-        $node->loadContent($data);
-
-        return $node;
-    }
-
-    public function getLayout(): string
+    public function getLayout(): ?TableLayout
     {
         return $this->layout;
     }
 
     public function isNumberColumnEnabled(): bool
     {
-        return $this->isNumberColumnEnabled;
+        return $this->isNumberColumnEnabled ?? false;
     }
 
-    public function getLocalId(): ?string
+    public function getWidth(): float|int|null
     {
-        return $this->localId;
+        return $this->width;
     }
 
-    protected function attrs(): array
+    public function getDisplayMode(): ?TableDisplayMode
     {
-        $attrs = parent::attrs();
-        $attrs['layout'] = $this->layout;
-        $attrs['isNumberColumnEnabled'] = $this->isNumberColumnEnabled;
+        return $this->displayMode;
+    }
 
-        if (null !== $this->localId) {
-            $attrs['localId'] = $this->localId;
-        }
+    #[\Override]
+    protected function attributes(): array
+    {
+        return [
+            'layout' => $this->layout,
+            'isNumberColumnEnabled' => $this->isNumberColumnEnabled,
+            'width' => $this->width,
+            'displayMode' => $this->displayMode,
+        ];
+    }
 
-        if (null !== $this->width) {
-            $attrs['width'] = $this->width;
-        }
-
-        return $attrs;
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self(
+            $attributes->string('layout'),
+            $attributes->bool('isNumberColumnEnabled'),
+            $attributes->number('width'),
+            displayMode: $attributes->string('displayMode'),
+        );
     }
 }
