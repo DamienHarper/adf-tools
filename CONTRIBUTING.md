@@ -8,6 +8,10 @@ Contributing
 Do not forget to provide unit tests when contributing to this project.
 Run them with `composer test`.
 
+The tests also run the examples of the documentation (`README.md`, `docs/`, `skills/`), and compare what they write with
+the code block after them. [docs/reference.md](docs/reference.md) is generated: run `composer docs:reference` after
+changing a node, a mark or an enum.
+
 ## Code Quality
 
 Before submitting a pull request, please run the following checks locally:

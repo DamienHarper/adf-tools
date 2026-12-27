@@ -88,6 +88,15 @@ of `main`: keep its name.
   the HTML export: run it with `ADF_FUZZ=5000 vendor/bin/phpunit --filter=MarkdownFuzz` after changing the escaping
   (`ADF_FUZZ_SEED` replays one).
 
+## Documentation
+
+- `docs/` is written by hand, except the blocks of `docs/reference.md` between `<!-- reference:… -->` and
+  `<!-- /reference -->`: run `composer docs:reference` after changing a node, a mark, an enum or their descriptions.
+- `tests/Docs/DocsExamplesTest.php` runs every PHP example of `README.md`, `docs/` and `skills/`; the examples of a page
+  share their variables and their imports, and an example with `echo` is compared with the code block after it. Start an
+  example of 1.x with `// 1.x`. A new page has to be added to the lists of `tests/Docs/`.
+- `skills/adf-tools/SKILL.md` is for the coding agents of the applications: keep it in step with the docs.
+
 ## Security
 
 A document comes from the users of Jira or Confluence: its values are untrusted. An exporter escapes every value it
