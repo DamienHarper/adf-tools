@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace DH\Adf\Exporter;
 
+use DH\Adf\Node\Block\BlockCard;
 use DH\Adf\Node\Block\MediaGroup;
 use DH\Adf\Node\Block\MediaSingle;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Child\Media;
 use DH\Adf\Node\Element;
+use DH\Adf\Node\Inline\InlineCard;
 use DH\Adf\Node\Inline\MediaInline;
 use DH\Adf\Node\MarkNode;
 use DH\Adf\Node\Node;
@@ -32,7 +34,7 @@ abstract class AbstractExporter implements ExporterInterface
     ];
 
     /**
-     * @param bool                                   $includeMedia whether the media are exported
+     * @param bool                                   $includeMedia whether the media are exported; they are when $mediaUrl is given
      * @param null|\Closure                          $mediaUrl     returns the URL of a media hosted by Atlassian, which its
      *                                                             document does not have, or null to leave it out:
      *                                                             `fn (Media|MediaInline $media): ?string`
@@ -52,7 +54,7 @@ abstract class AbstractExporter implements ExporterInterface
      */
     protected function render(Node $node): string
     {
-        if (!$this->includeMedia && ($node instanceof MediaSingle || $node instanceof MediaGroup || $node instanceof Media || $node instanceof MediaInline)) {
+        if ($this->isLeftOut($node)) {
             return '';
         }
 
@@ -89,6 +91,14 @@ abstract class AbstractExporter implements ExporterInterface
         return $content;
     }
 
+    /**
+     * Tells whether a node is not exported because of the options.
+     */
+    protected function isLeftOut(Node $node): bool
+    {
+        return !$this->includeMedia && !$this->mediaUrl instanceof \Closure && ($node instanceof MediaSingle || $node instanceof MediaGroup || $node instanceof Media || $node instanceof MediaInline);
+    }
+
     abstract protected function renderNode(Node $node, string $content): string;
 
     /**
@@ -111,6 +121,22 @@ abstract class AbstractExporter implements ExporterInterface
     }
 
     /**
+     * Returns the name and the URL of a card, from its URL or from its JSON-LD data.
+     *
+     * @return array{string, null|string}
+     */
+    protected static function describeCard(BlockCard|InlineCard $card): array
+    {
+        $data = $card->getData();
+        $data = \is_array($data) ? $data : [];
+        $url = $card->getUrl() ?? $data['url'] ?? null;
+        $url = \is_string($url) && '' !== $url ? $url : null;
+        $name = $data['name'] ?? null;
+
+        return [\is_string($name) ? $name : (string) $url, $url];
+    }
+
+    /**
      * Tells whether a URL can be exported: a "javascript:" URL, for example, would run a script.
      */
     protected static function isSafeUrl(string $url): bool
@@ -125,7 +151,15 @@ abstract class AbstractExporter implements ExporterInterface
         return \in_array(mb_strtolower($matches[1]), self::SAFE_URL_SCHEMES, true);
     }
 
-    private function renderCustom(Element $element, string $content): ?string
+    protected function hasRenderer(Element $element): bool
+    {
+        return isset($this->renderers[$element::class]);
+    }
+
+    /**
+     * Applies the custom renderer of a node or of a mark, if any.
+     */
+    protected function renderCustom(Element $element, string $content): ?string
     {
         $renderer = $this->renderers[$element::class] ?? null;
 

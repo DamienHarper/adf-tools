@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace DH\Adf\Tests\Schema;
 
 use DH\Adf\Exporter\HtmlExporter;
+use DH\Adf\Exporter\MarkdownExporter;
+use DH\Adf\Exporter\PlainTextExporter;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\Element;
 use DH\Adf\Node\MarkNode;
@@ -75,6 +77,8 @@ final class SchemaTest extends TestCase
 
                 if ($element instanceof Node) {
                     new HtmlExporter(includeMedia: true)->export($element);
+                    new MarkdownExporter(includeMedia: true)->export($element);
+                    new PlainTextExporter()->export($element);
                 }
 
                 $attributes = new \ReflectionMethod($element, 'attributes')->invoke($element);
