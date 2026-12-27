@@ -42,6 +42,10 @@ final class Text extends InlineNode
 
     protected const bool HAS_LOCAL_ID = false;
 
+    /**
+     * @param string   $text     Text, which cannot be empty in a valid document
+     * @param MarkNode ...$marks Marks of the text
+     */
     public function __construct(private string $text, MarkNode ...$marks)
     {
         $this->mark(...$marks);

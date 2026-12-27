@@ -12,12 +12,45 @@
 
 Atlassian Document Format PHP Tools
 
-The purpose of `adf-tools` is to provide an easy way to build, parse and export documents based on Atlassian Document Format.
+The purpose of `adf-tools` is to provide an easy way to build, parse and export documents based on Atlassian Document
+Format (ADF), the format of the rich texts of Jira Cloud and Confluence Cloud.
+
+```php
+use DH\Adf\Exporter\HtmlExporter;
+use DH\Adf\Exporter\MarkdownExporter;
+use DH\Adf\Node\Block\Document;
+
+$document = new Document()
+    ->paragraph()
+        ->text('Hello ')
+        ->strong('world')
+        ->text('!')
+    ->end()
+;
+
+$json = $document->toJson();                          // for the API of Jira or Confluence
+$html = new HtmlExporter()->export($document);        // <div class="adf-container"><p>Hello <strong>world</strong>!</p></div>
+$markdown = new MarkdownExporter()->export($document); // Hello **world**!
+
+$document = Document::fromJson($json);
+```
 
 ## Documentation
-- Documentation of this library can be found [here](doc/index.md).
-- [Official Atlassian Document Format](https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/)
-- [Atlassian Document Format JSON Schema](https://unpkg.com/@atlaskit/adf-schema@24.0.0/dist/json-schema/v1/full.json)
+- [Getting started](docs/getting-started.md)
+- [Building a document](docs/building.md)
+- [Loading a document](docs/loading.md)
+- [Exporting a document](docs/exporting.md): HTML, Markdown, plain text
+- [Nodes and marks](docs/reference.md)
+- [Upgrading from 1.x to 2.0](docs/upgrade/v2.md)
+
+This is the documentation of 2.x; the one of 1.x is on its [branch](https://github.com/DamienHarper/adf-tools/blob/1.x/doc/index.md).
+The format itself is described by Atlassian: [structure](https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/)
+and [JSON schema](https://unpkg.com/@atlaskit/adf-schema/dist/json-schema/v1/full.json).
+
+### Using an AI coding agent?
+
+The package ships an [Agent Skill](https://agentskills.io) describing its API, in `vendor/damienharper/adf-tools/skills/`
+once installed: [skills/adf-tools/SKILL.md](skills/adf-tools/SKILL.md).
 
 
 ## Version Information
@@ -26,7 +59,7 @@ The purpose of `adf-tools` is to provide an easy way to build, parse and export 
 | 2.x     | Active development :rocket: | PHP >= 8.4   | [![adf-tools 2.x CI](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-2.x.yml/badge.svg)](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-2.x.yml) <br/>[![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/badges/quality-score.png?b=main)](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/?branch=main) <br/>[![codecov](https://codecov.io/gh/DamienHarper/adf-tools/branch/main/graph/badge.svg)](https://app.codecov.io/gh/DamienHarper/adf-tools/branch/main) |
 | 1.x     | Bug and security fixes      | PHP >= 8.1   | [![adf-tools 1.x CI](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-1.x.yml/badge.svg?branch=1.x)](https://github.com/DamienHarper/adf-tools/actions/workflows/ci-1.x.yml) <br/>[![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/badges/quality-score.png?b=1.x)](https://scrutinizer-ci.com/g/DamienHarper/adf-tools/?branch=1.x) <br/>[![codecov](https://codecov.io/gh/DamienHarper/adf-tools/branch/1.x/graph/badge.svg)](https://app.codecov.io/gh/DamienHarper/adf-tools/branch/1.x) |
 
-Changelog is available [here](https://github.com/DamienHarper/adf-tools/releases), and what to check when updating to 1.3 in [UPGRADE-1.3.md](UPGRADE-1.3.md).
+Changelog is available [here](https://github.com/DamienHarper/adf-tools/releases) and what to check when updating to 2.0 [here](docs/upgrade/v2.md).
 
 
 ## Contributing
