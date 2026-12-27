@@ -4,39 +4,49 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Block;
 
-use DH\Adf\Builder\HeadingBuilder;
-use DH\Adf\Builder\TextBuilder;
+use DH\Adf\Builder\AlignmentBuilder;
+use DH\Adf\Builder\InlineNodeBuilder;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\InlineNode;
+use DH\Adf\Node\Mark\Alignment;
+use DH\Adf\Node\Mark\Indentation;
+use DH\Adf\Node\Node;
 
 /**
+ * Heading.
+ *
+ * @template-covariant TParent of Node = Node
+ *
+ * @extends BlockNode<TParent>
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/heading
  */
-class Heading extends BlockNode implements \JsonSerializable
+final class Heading extends BlockNode
 {
-    use HeadingBuilder;
-    use TextBuilder;
+    use AlignmentBuilder;
+    use InlineNodeBuilder;
 
-    protected string $type = 'heading';
-    protected array $allowedContentTypes = [
+    public const string TYPE = 'heading';
+
+    protected const array ALLOWED_CONTENT = [
         InlineNode::class,
     ];
 
-    public function __construct(private int $level, ?BlockNode $parent = null)
-    {
-        parent::__construct($parent);
-    }
+    protected const array ALLOWED_MARKS = [
+        Alignment::class,
+        Indentation::class,
+    ];
 
-    public static function load(array $data, ?BlockNode $parent = null): self
-    {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['level'], $data['attrs']);
-
-        $node = new self($data['attrs']['level'], $parent);
-
-        $node->loadContent($data);
-
-        return $node;
+    /**
+     * @param int $level Level, from 1 to 6
+     */
+    public function __construct(
+        private readonly int $level,
+    ) {
+        if ($level < 1 || $level > 6) {
+            throw new \InvalidArgumentException(\sprintf('Invalid level %d for "heading": it goes from 1 to 6.', $level));
+        }
     }
 
     public function getLevel(): int
@@ -44,11 +54,17 @@ class Heading extends BlockNode implements \JsonSerializable
         return $this->level;
     }
 
-    protected function attrs(): array
+    #[\Override]
+    protected function attributes(): array
     {
-        $attrs = parent::attrs();
-        $attrs['level'] = $this->level;
+        return [
+            'level' => $this->level,
+        ];
+    }
 
-        return $attrs;
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self($attributes->requiredInt('level'));
     }
 }

@@ -5,61 +5,66 @@ declare(strict_types=1);
 namespace DH\Adf\Node\Child;
 
 use DH\Adf\Builder\InlineNodeBuilder;
-use DH\Adf\Builder\TextBuilder;
+use DH\Adf\Enum\TaskState;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\BlockNode;
 use DH\Adf\Node\InlineNode;
+use DH\Adf\Node\Node;
 
 /**
- * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/taskItem
+ * Task.
+ *
+ * @template-covariant TParent of Node = Node
+ *
+ * @extends BlockNode<TParent>
  */
-class TaskItem extends BlockNode implements \JsonSerializable
+final class TaskItem extends BlockNode
 {
     use InlineNodeBuilder;
-    use TextBuilder;
 
-    protected string $type = 'taskItem';
-    protected array $allowedContentTypes = [
+    public const string TYPE = 'taskItem';
+
+    protected const array ALLOWED_CONTENT = [
         InlineNode::class,
     ];
 
-    public function __construct(/** @var bool State of Task Item */
-        private bool $todo,
-        ?BlockNode $parent = null,
-        private ?string $localId = null
+    protected const bool REQUIRES_LOCAL_ID = true;
+
+    private readonly TaskState $state;
+
+    /**
+     * @param bool|string|TaskState $state   State of the task; `true` for a task to do
+     * @param null|string           $localId Identifier of the node in the document
+     */
+    public function __construct(
+        bool|string|TaskState $state = TaskState::Todo,
+        ?string $localId = null,
     ) {
-        parent::__construct($parent);
+        $this->state = \is_bool($state) ? ($state ? TaskState::Todo : TaskState::Done) : self::toEnum(TaskState::class, $state);
+        $this->setLocalId($localId);
     }
 
-    public static function load(array $data, ?BlockNode $parent = null): self
+    public function getState(): TaskState
     {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['state'], $data['attrs']); // task item needs state key
-
-        $todo = 'TODO' === $data['attrs']['state'];
-        $node = new self($todo, $parent, $data['attrs']['localId'] ?? null);
-
-        $node->loadContent($data);
-
-        return $node;
+        return $this->state;
     }
 
     public function isOpen(): bool
     {
-        return $this->todo;
+        return TaskState::Todo === $this->state;
     }
 
-    public function getLocalId(): ?string
+    #[\Override]
+    protected function attributes(): array
     {
-        return $this->localId;
+        return [
+            'state' => $this->state,
+        ];
     }
 
-    protected function attrs(): array
+    #[\Override]
+    protected static function create(Attributes $attributes): static
     {
-        $attrs = parent::attrs();
-        // the ADF schema requires a localId, which can be empty
-        $attrs['localId'] = $this->localId ?? '';
-        $attrs['state'] = $this->todo ? 'TODO' : 'DONE';
-
-        return $attrs;
+        return new self($attributes->requiredString('state'));
     }
 }

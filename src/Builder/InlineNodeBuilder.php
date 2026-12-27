@@ -4,44 +4,52 @@ declare(strict_types=1);
 
 namespace DH\Adf\Builder;
 
-use DH\Adf\Node\BlockNode;
-use DH\Adf\Node\Inline\Emoji;
-use DH\Adf\Node\Inline\Hardbreak;
-use DH\Adf\Node\Inline\InlineCard;
-use DH\Adf\Node\Inline\Mention;
+use DH\Adf\Enum\MediaInlineType;
+use DH\Adf\Node\Inline\InlineExtension;
+use DH\Adf\Node\Inline\MediaInline;
 use DH\Adf\Node\Node;
 
 trait InlineNodeBuilder
 {
-    public function emoji(string $shortName, ?string $id = null, ?string $text = null): self
-    {
-        $emoji = new Emoji($shortName, $id, $text);
-        $this->append($emoji);
+    use CaptionContentBuilder;
 
-        return $this;
+    /**
+     * Adds a file or an image.
+     *
+     * @param string                      $id            Identifier of the media in the Atlassian Media Services
+     * @param string                      $collection    Collection of the media
+     * @param null|MediaInlineType|string $mediaType     Type of the media
+     * @param null|string                 $alt           Alternative text
+     * @param null|float|int              $width         Width of the media, in pixels
+     * @param null|float|int              $height        Height of the media, in pixels
+     * @param null|string                 $occurrenceKey Key of the media in its collection
+     * @param mixed                       $data          Data of the media
+     */
+    public function mediaInline(
+        string $id,
+        string $collection,
+        MediaInlineType|string|null $mediaType = null,
+        ?string $alt = null,
+        float|int|null $width = null,
+        float|int|null $height = null,
+        ?string $occurrenceKey = null,
+        mixed $data = null,
+    ): static {
+        return $this->append(new MediaInline($id, $collection, $mediaType, $alt, $width, $height, $occurrenceKey, $data));
     }
 
-    public function mention(string $mentionId, string $text, ?string $accessLevel = null): self
+    /**
+     * Adds an extension (macro).
+     *
+     * @param string      $extensionType Type of the extension, such as `com.atlassian.confluence.macro.core`
+     * @param string      $extensionKey  Key of the extension, such as `status`
+     * @param mixed       $parameters    Parameters of the extension
+     * @param null|string $text          Text shown when the extension cannot be
+     */
+    public function inlineExtension(string $extensionType, string $extensionKey, mixed $parameters = null, ?string $text = null): static
     {
-        $mention = new Mention($mentionId, $text, $accessLevel);
-        $this->append($mention);
-
-        return $this;
+        return $this->append(new InlineExtension($extensionType, $extensionKey, $parameters, $text));
     }
 
-    public function break(?Node $parent = null): self
-    {
-        $this->append(new Hardbreak($parent));
-
-        return $this;
-    }
-
-    public function inlineCard(?string $url = null, array|string|null $data = null): self
-    {
-        $this->append(new InlineCard($url, $data));
-
-        return $this;
-    }
-
-    abstract public function append(Node ...$nodes): BlockNode;
+    abstract public function append(Node ...$nodes): static;
 }

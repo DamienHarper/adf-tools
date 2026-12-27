@@ -4,20 +4,25 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Block;
 
-use DH\Adf\Node\BlockNode;
+use DH\Adf\Node\Attributes;
+use DH\Adf\Node\Node;
 
 /**
+ * Horizontal rule.
+ *
+ * @template-covariant TParent of Node = Node
+ *
+ * @extends Node<TParent>
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/rule
  */
-class Rule extends BlockNode implements \JsonSerializable
+final class Rule extends Node
 {
-    protected string $type = 'rule';
+    public const string TYPE = 'rule';
 
-    public function jsonSerialize(): array
+    #[\Override]
+    protected static function create(Attributes $attributes): static
     {
-        $result = parent::jsonSerialize();
-        unset($result['content']);
-
-        return $result;
+        return new self();
     }
 }

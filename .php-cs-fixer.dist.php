@@ -31,6 +31,8 @@ return (new Config())
         'regular_callable_call' => true,
         'simplified_if_return' => true,
         'get_class_to_class_keyword' => true,
+        // the indentation shows the nesting of a document built with a chain of calls
+        'method_chaining_indentation' => false,
         'mb_str_functions' => true,
         'modernize_strpos' => true,
         'no_useless_concat_operator' => false,

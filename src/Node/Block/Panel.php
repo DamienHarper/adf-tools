@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Block;
 
+use DH\Adf\Builder\BlockCardBuilder;
 use DH\Adf\Builder\BulletListBuilder;
-use DH\Adf\Builder\CodeblockBuilder;
+use DH\Adf\Builder\CodeBlockBuilder;
+use DH\Adf\Builder\DecisionListBuilder;
 use DH\Adf\Builder\ExtensionBuilder;
 use DH\Adf\Builder\HeadingBuilder;
 use DH\Adf\Builder\MediaGroupBuilder;
@@ -14,16 +16,26 @@ use DH\Adf\Builder\OrderedListBuilder;
 use DH\Adf\Builder\ParagraphBuilder;
 use DH\Adf\Builder\RuleBuilder;
 use DH\Adf\Builder\TaskListBuilder;
+use DH\Adf\Enum\PanelType;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\BlockNode;
-use DH\Adf\Node\Inline\Extension;
+use DH\Adf\Node\Node;
 
 /**
+ * Panel that highlights a content.
+ *
+ * @template-covariant TParent of Node = Node
+ *
+ * @extends BlockNode<TParent>
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/panel
  */
-class Panel extends BlockNode
+final class Panel extends BlockNode
 {
+    use BlockCardBuilder;
     use BulletListBuilder;
-    use CodeblockBuilder;
+    use CodeBlockBuilder;
+    use DecisionListBuilder;
     use ExtensionBuilder;
     use HeadingBuilder;
     use MediaGroupBuilder;
@@ -33,18 +45,13 @@ class Panel extends BlockNode
     use RuleBuilder;
     use TaskListBuilder;
 
-    public const INFO = 'info';
-    public const NOTE = 'note';
-    public const WARNING = 'warning';
-    public const SUCCESS = 'success';
-    public const ERROR = 'error';
-    public const TIP = 'tip';
-    public const CUSTOM = 'custom';
+    public const string TYPE = 'panel';
 
-    protected string $type = 'panel';
-    protected array $allowedContentTypes = [
+    protected const array ALLOWED_CONTENT = [
+        BlockCard::class,
         BulletList::class,
         CodeBlock::class,
+        DecisionList::class,
         Extension::class,
         Heading::class,
         MediaGroup::class,
@@ -54,53 +61,72 @@ class Panel extends BlockNode
         Rule::class,
         TaskList::class,
     ];
-    private string $panelType;
 
-    /** @var array<string, string> color and icon of a custom panel */
-    private array $customAttrs = [];
+    private readonly PanelType $panelType;
 
-    public function __construct(string $type = self::INFO, ?BlockNode $parent = null)
-    {
-        if (!\in_array($type, [
-            self::INFO,
-            self::NOTE,
-            self::WARNING,
-            self::SUCCESS,
-            self::ERROR,
-            self::TIP,
-            self::CUSTOM,
-        ], true)) {
-            throw new \InvalidArgumentException('Invalid panel type');
-        }
-
-        parent::__construct($parent);
-        $this->panelType = $type;
+    /**
+     * @param PanelType|string $panelType     Type of the panel
+     * @param null|string      $panelIcon     Short name of the emoji of a custom panel, such as `:tada:`
+     * @param null|string      $panelIconId   Identifier of this emoji
+     * @param null|string      $panelIconText Unicode text of this emoji
+     * @param null|string      $panelColor    Background color of a custom panel, such as `#deebff`
+     */
+    public function __construct(
+        PanelType|string $panelType = PanelType::Info,
+        private readonly ?string $panelIcon = null,
+        private readonly ?string $panelIconId = null,
+        private readonly ?string $panelIconText = null,
+        private readonly ?string $panelColor = null,
+    ) {
+        $this->panelType = self::toEnum(PanelType::class, $panelType);
     }
 
-    public static function load(array $data, ?BlockNode $parent = null): self
-    {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['panelType'], $data['attrs']);
-
-        $node = new self($data['attrs']['panelType'], $parent);
-
-        $node->customAttrs = array_intersect_key($data['attrs'], array_flip(['panelIcon', 'panelIconId', 'panelIconText', 'panelColor']));
-
-        $node->loadContent($data);
-
-        return $node;
-    }
-
-    public function getPanelType(): string
+    public function getPanelType(): PanelType
     {
         return $this->panelType;
     }
 
-    protected function attrs(): array
+    public function getPanelIcon(): ?string
     {
-        $attrs = parent::attrs();
-        $attrs['panelType'] = $this->panelType;
+        return $this->panelIcon;
+    }
 
-        return $attrs + $this->customAttrs;
+    public function getPanelIconId(): ?string
+    {
+        return $this->panelIconId;
+    }
+
+    public function getPanelIconText(): ?string
+    {
+        return $this->panelIconText;
+    }
+
+    public function getPanelColor(): ?string
+    {
+        return $this->panelColor;
+    }
+
+    #[\Override]
+    protected function attributes(): array
+    {
+        return [
+            'panelType' => $this->panelType,
+            'panelIcon' => $this->panelIcon,
+            'panelIconId' => $this->panelIconId,
+            'panelIconText' => $this->panelIconText,
+            'panelColor' => $this->panelColor,
+        ];
+    }
+
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self(
+            $attributes->requiredString('panelType'),
+            $attributes->string('panelIcon'),
+            $attributes->string('panelIconId'),
+            $attributes->string('panelIconText'),
+            $attributes->string('panelColor'),
+        );
     }
 }

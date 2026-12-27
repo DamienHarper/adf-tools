@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace DH\Adf\Builder;
 
 use DH\Adf\Node\Block\Blockquote;
+use DH\Adf\Node\Node;
 
 trait BlockquoteBuilder
 {
-    use BuilderInterface;
-
+    /**
+     * Adds a quote.
+     *
+     * @return Blockquote<static>
+     */
     public function blockquote(): Blockquote
     {
-        $block = new Blockquote($this);
-        $this->append($block);
+        /** @var Blockquote<static> $node */
+        $node = new Blockquote();
+        $this->append($node);
 
-        return $block;
+        return $node;
     }
+
+    abstract public function append(Node ...$nodes): static;
 }

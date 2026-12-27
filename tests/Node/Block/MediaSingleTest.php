@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DH\Adf\Tests\Node\Block;
 
+use DH\Adf\Enum\MediaLayout;
 use DH\Adf\Node\Block\MediaSingle;
 use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,7 @@ final class MediaSingleTest extends TestCase
 
     public function testEmptyMediaSingle(): void
     {
-        $doc = json_encode(new MediaSingle(MediaSingle::LAYOUT_WRAP_LEFT));
+        $doc = json_encode(new MediaSingle(MediaLayout::WrapLeft));
 
         $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'mediaSingle',
@@ -36,7 +37,7 @@ final class MediaSingleTest extends TestCase
 
     public function testEmptyMediaSingleWithWidth(): void
     {
-        $doc = json_encode(new MediaSingle(MediaSingle::LAYOUT_WRAP_LEFT, 80));
+        $doc = json_encode(new MediaSingle(MediaLayout::WrapLeft, 80));
 
         $this->assertJsonStringEqualsJsonString($doc, json_encode([
             'type' => 'mediaSingle',

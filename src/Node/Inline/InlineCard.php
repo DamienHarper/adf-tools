@@ -4,39 +4,29 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Inline;
 
-use DH\Adf\Node\BlockNode;
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\InlineNode;
 
 /**
+ * Link displayed with the title of its page.
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/inlineCard
  */
-class InlineCard extends InlineNode
+final class InlineCard extends InlineNode
 {
-    protected string $type = 'inlineCard';
-    private readonly array|string|null $data;
-    private readonly ?string $url;
+    public const string TYPE = 'inlineCard';
 
-    public function __construct(?string $url = null, array|string|null $data = null)
-    {
-        if (null === $data && null === $url) {
-            throw new \InvalidArgumentException('Either data or url must be set.');
+    /**
+     * @param null|string $url  URL of the linked page
+     * @param mixed       $data JSON-LD data of the linked page, when there is no URL
+     */
+    public function __construct(
+        private readonly ?string $url = null,
+        private readonly mixed $data = null,
+    ) {
+        if (null === $url && null === $data) {
+            throw new \InvalidArgumentException('An inline card needs a URL or data.');
         }
-
-        // TODO: ensure data, if provided, is valid jsonld
-        $this->data = $data;
-        $this->url = $url;
-    }
-
-    public static function load(array $data, ?BlockNode $parent = null): self
-    {
-        self::checkNodeData(static::class, $data, ['attrs']);
-
-        return new self($data['attrs']['url'] ?? null, $data['attrs']['data'] ?? null);
-    }
-
-    public function getData(): array|string|null
-    {
-        return $this->data;
     }
 
     public function getUrl(): ?string
@@ -44,17 +34,23 @@ class InlineCard extends InlineNode
         return $this->url;
     }
 
-    protected function attrs(): array
+    public function getData(): mixed
     {
-        $attrs = parent::attrs();
+        return $this->data;
+    }
 
-        if (null !== $this->data) {
-            $attrs['data'] = $this->data;
-        }
-        if (null !== $this->url) {
-            $attrs['url'] = $this->url;
-        }
+    #[\Override]
+    protected function attributes(): array
+    {
+        return [
+            'url' => $this->url,
+            'data' => $this->data,
+        ];
+    }
 
-        return $attrs;
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self($attributes->string('url'), $attributes->get('data'));
     }
 }

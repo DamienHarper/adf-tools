@@ -4,29 +4,36 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Inline;
 
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\InlineNode;
 
 /**
+ * Emoji.
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/nodes/emoji
  */
-class Emoji extends InlineNode
+final class Emoji extends InlineNode
 {
-    protected string $type = 'emoji';
+    public const string TYPE = 'emoji';
 
+    private readonly string $shortName;
+
+    /**
+     * @param string      $shortName Short name, such as `:tada:` or `tada`
+     * @param null|string $id        Identifier of the emoji
+     * @param null|string $text      Unicode text of the emoji
+     */
     public function __construct(
-        private readonly string $shortName,
+        string $shortName,
         private readonly ?string $id = null,
         private readonly ?string $text = null,
-    ) {}
-
-    public static function load(array $data): self
-    {
-        self::checkNodeData(static::class, $data, ['attrs']);
-        self::checkRequiredKeys(['shortName'], $data['attrs']);
-
-        return new self(mb_trim($data['attrs']['shortName'], " \t\n\r\0\x0B:"), $data['attrs']['id'] ?? null, $data['attrs']['text'] ?? null);
+    ) {
+        $this->shortName = mb_trim($shortName, ':');
     }
 
+    /**
+     * Returns the short name without its colons.
+     */
     public function getShortName(): string
     {
         return $this->shortName;
@@ -42,18 +49,23 @@ class Emoji extends InlineNode
         return $this->text;
     }
 
-    protected function attrs(): array
+    #[\Override]
+    protected function attributes(): array
     {
-        $attrs = parent::attrs();
-        $attrs['shortName'] = \sprintf(':%s:', $this->shortName);
+        return [
+            'shortName' => \sprintf(':%s:', $this->shortName),
+            'id' => $this->id,
+            'text' => $this->text,
+        ];
+    }
 
-        if (null !== $this->id) {
-            $attrs['id'] = $this->id;
-        }
-        if (null !== $this->text) {
-            $attrs['text'] = $this->text;
-        }
-
-        return $attrs;
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self(
+            $attributes->requiredString('shortName'),
+            $attributes->string('id'),
+            $attributes->string('text'),
+        );
     }
 }

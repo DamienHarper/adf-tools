@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace DH\Adf\Builder;
 
 use DH\Adf\Node\Child\TableRow;
+use DH\Adf\Node\Node;
 
 trait TableRowBuilder
 {
-    use BuilderInterface;
-
+    /**
+     * Adds a row.
+     *
+     * @return TableRow<static>
+     */
     public function row(): TableRow
     {
-        $block = new TableRow($this);
-        $this->append($block);
+        /** @var TableRow<static> $node */
+        $node = new TableRow();
+        $this->append($node);
 
-        return $block;
+        return $node;
     }
+
+    abstract public function append(Node ...$nodes): static;
 }

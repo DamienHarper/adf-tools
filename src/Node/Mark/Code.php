@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node\Mark;
 
+use DH\Adf\Node\Attributes;
 use DH\Adf\Node\MarkNode;
 
 /**
+ * Inline code.
+ *
  * @see https://developer.atlassian.com/cloud/jira/platform/apis/document/marks/code
  */
-class Code extends MarkNode
+final class Code extends MarkNode
 {
-    protected string $type = 'code';
+    public const string TYPE = 'code';
+
+    #[\Override]
+    protected static function create(Attributes $attributes): static
+    {
+        return new self();
+    }
 }

@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace DH\Adf\Builder;
 
 use DH\Adf\Node\Block\Rule;
+use DH\Adf\Node\Node;
 
 trait RuleBuilder
 {
-    use BuilderInterface;
-
+    /**
+     * Adds a horizontal rule.
+     *
+     * @return Rule<static>
+     */
     public function rule(): Rule
     {
-        $block = new Rule($this);
-        $this->append($block);
+        /** @var Rule<static> $node */
+        $node = new Rule();
+        $this->append($node);
 
-        return $block;
+        return $node;
     }
+
+    abstract public function append(Node ...$nodes): static;
 }

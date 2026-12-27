@@ -5,16 +5,25 @@ declare(strict_types=1);
 namespace DH\Adf\Builder;
 
 use DH\Adf\Node\Block\Expand;
+use DH\Adf\Node\Node;
 
 trait ExpandBuilder
 {
-    use BuilderInterface;
-
-    public function expand(string $title): Expand
+    /**
+     * Adds a content the reader unfolds.
+     *
+     * @param null|string $title Title, always visible
+     *
+     * @return Expand<static>
+     */
+    public function expand(?string $title = null): Expand
     {
-        $block = new Expand($title, $this);
-        $this->append($block);
+        /** @var Expand<static> $node */
+        $node = new Expand($title);
+        $this->append($node);
 
-        return $block;
+        return $node;
     }
+
+    abstract public function append(Node ...$nodes): static;
 }

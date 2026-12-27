@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace DH\Adf\Tests\Node\Block;
 
+use DH\Adf\Enum\MediaLayout;
+use DH\Adf\Enum\MediaType;
+use DH\Adf\Enum\PanelType;
+use DH\Adf\Enum\TableLayout;
 use DH\Adf\Node\Block\Document;
-use DH\Adf\Node\Block\MediaSingle;
-use DH\Adf\Node\Block\Panel;
-use DH\Adf\Node\Block\Table;
-use DH\Adf\Node\Child\Media;
-use DH\Adf\Node\Inline\Mention;
 use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
 
@@ -181,7 +180,7 @@ final class DocumentTest extends TestCase
     {
         $document = new Document()
             ->paragraph()
-            ->mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', Mention::ACCESS_LEVEL_APPLICATION)
+            ->mention('ABCDE-ABCDE-ABCDE-ABCDE', '@DarkVador', 'APPLICATION')
             ->end()
         ;
 
@@ -413,9 +412,6 @@ final class DocumentTest extends TestCase
             'content' => [
                 [
                     'type' => 'orderedList',
-                    'attrs' => [
-                        'order' => 1,
-                    ],
                     'content' => [
                         [
                             'type' => 'listItem',
@@ -454,7 +450,7 @@ final class DocumentTest extends TestCase
     public function testDocumentWithPanel(): void
     {
         $doc = new Document()
-            ->panel(Panel::INFO)
+            ->panel(PanelType::Info)
             ->paragraph()
             ->text('panel text')
             ->end()
@@ -509,8 +505,8 @@ final class DocumentTest extends TestCase
     public function testDocumentWithMediaSingle(): void
     {
         $doc = new Document()
-            ->mediaSingle(MediaSingle::LAYOUT_WIDE)
-            ->media('6e7c7f2c-dd7a-499c-bceb-6f32bfbf30b5', Media::TYPE_FILE, 'my project files', 100, 200)
+            ->mediaSingle(MediaLayout::Wide)
+            ->media('6e7c7f2c-dd7a-499c-bceb-6f32bfbf30b5', MediaType::File, 'my project files', 100, 200)
             ->end()
             ->end()
             ->toJSON()
@@ -546,9 +542,9 @@ final class DocumentTest extends TestCase
     {
         $doc = new Document()
             ->mediaGroup()
-            ->media('6e7c7f2c-dd7a-499c-bceb-6f32bfbf30b5', Media::TYPE_FILE, 'my project files', 100, 200)
+            ->media('6e7c7f2c-dd7a-499c-bceb-6f32bfbf30b5', MediaType::File, 'my project files', 100, 200)
             ->end()
-            ->media('7a7c7f2c-dd7a-499c-bceb-6f32bfbf30c7', Media::TYPE_FILE, 'my project files', 100, 200)
+            ->media('7a7c7f2c-dd7a-499c-bceb-6f32bfbf30c7', MediaType::File, 'my project files', 100, 200)
             ->end()
             ->end()
             ->toJSON()
@@ -590,7 +586,7 @@ final class DocumentTest extends TestCase
     public function testDocumentWithTable(): void
     {
         $doc = new Document()
-            ->table(Table::LAYOUT_CENTER)
+            ->table(TableLayout::Center)
             ->row()
             ->header()
             ->paragraph()
@@ -627,7 +623,6 @@ final class DocumentTest extends TestCase
                 [
                     'type' => 'table',
                     'attrs' => [
-                        'isNumberColumnEnabled' => false,
                         'layout' => 'center',
                     ],
                     'content' => [

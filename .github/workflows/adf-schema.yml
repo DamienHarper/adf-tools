@@ -1,0 +1,35 @@
+name: ADF schema
+
+# Tells when Atlassian adds something to ADF which this library does not know
+on:
+  schedule:
+    - cron: 0 6 * * 1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  latest_schema:
+    name: Latest ADF schema
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: composer:v2
+
+      - name: Install dependencies
+        run: composer update --no-progress --ansi
+
+      - name: Download the latest schema
+        run: composer schema:update
+
+      - name: Compare the library with the schema
+        run: vendor/bin/phpunit --no-coverage tests/Schema

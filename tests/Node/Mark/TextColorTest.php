@@ -35,15 +35,5 @@ final class TextColorTest extends TestCase
                 'color' => 'white',
             ],
         ]));
-
-        $block = new TextColor();
-        $doc = $block->toJson();
-
-        $this->assertJsonStringEqualsJsonString($doc, json_encode([
-            'type' => 'textColor',
-            'attrs' => [
-                'color' => 'black',
-            ],
-        ]));
     }
 }

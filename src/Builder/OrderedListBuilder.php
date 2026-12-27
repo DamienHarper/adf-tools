@@ -5,16 +5,25 @@ declare(strict_types=1);
 namespace DH\Adf\Builder;
 
 use DH\Adf\Node\Block\OrderedList;
+use DH\Adf\Node\Node;
 
 trait OrderedListBuilder
 {
-    use ListItemBuilder;
-
-    public function orderedlist(int $order = 1): OrderedList
+    /**
+     * Adds a numbered list.
+     *
+     * @param null|int $order Number of the first item
+     *
+     * @return OrderedList<static>
+     */
+    public function orderedList(?int $order = null): OrderedList
     {
-        $block = new OrderedList($order, $this);
-        $this->append($block);
+        /** @var OrderedList<static> $node */
+        $node = new OrderedList($order);
+        $this->append($node);
 
-        return $block;
+        return $node;
     }
+
+    abstract public function append(Node ...$nodes): static;
 }
