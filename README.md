@@ -11,12 +11,13 @@
 
 Atlassian Document Format PHP Tools
 
-The purpose of `adf-tools` is to provide an easy way to build, parse and export documents based on Atlassian Document
+The purpose of `adf-tools` is to provide an easy way to build, import, parse and export documents based on Atlassian Document
 Format (ADF), the format of the rich texts of Jira Cloud and Confluence Cloud.
 
 ```php
 use DH\Adf\Exporter\HtmlExporter;
 use DH\Adf\Exporter\MarkdownExporter;
+use DH\Adf\Importer\MarkdownImporter;
 use DH\Adf\Node\Block\Document;
 
 $document = new Document()
@@ -32,11 +33,13 @@ $html = new HtmlExporter()->export($document);        // <div class="adf-contain
 $markdown = new MarkdownExporter()->export($document); // Hello **world**!
 
 $document = Document::fromJson($json);
+$document = new MarkdownImporter()->import('Hello **world**!'); // HtmlImporter for HTML
 ```
 
 ## Documentation
 - [Getting started](docs/getting-started.md)
 - [Building a document](docs/building.md)
+- [Importing Markdown and HTML](docs/importing.md)
 - [Loading a document](docs/loading.md)
 - [Exporting a document](docs/exporting.md): HTML, Markdown, plain text
 - [Nodes and marks](docs/reference.md)

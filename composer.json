@@ -1,7 +1,7 @@
 {
   "name": "damienharper/adf-tools",
   "type": "library",
-  "description": "Build, parse and export documents in the Atlassian Document Format (ADF) of Jira and Confluence.",
+  "description": "Build, import, parse and export documents in the Atlassian Document Format (ADF) of Jira and Confluence.",
   "keywords": [
     "atlassian",
     "adf",
