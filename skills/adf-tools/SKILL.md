@@ -10,6 +10,9 @@ Documentation: https://github.com/DamienHarper/adf-tools/tree/main/docs. The pag
 [Nodes and marks](https://github.com/DamienHarper/adf-tools/blob/main/docs/reference.md) lists every node, its arguments
 and what it contains: read it before using a node which is not below.
 
+In a Symfony application, `damienharper/adf-bundle` has the Twig filters, the Doctrine type and the form type: see
+https://github.com/DamienHarper/adf-bundle before writing them.
+
 ## Build
 
 ```php
