@@ -38,7 +38,7 @@ jobs:
           extensions: composer:v2
 
       - name: Install the autoloader
-        run: composer dump-autoload
+        run: composer dump-autoload --dev
 
       - name: Build
         run: composer demo:build
