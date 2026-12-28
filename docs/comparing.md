@@ -1,7 +1,7 @@
 ---
 id: comparing
 title: Comparing two versions
-sidebar_position: 7
+sidebar_position: 8
 description: "Compare two versions of an ADF document: list the blocks that changed, and show the added and removed words in HTML, Markdown or plain text."
 ---
 # Comparing two versions

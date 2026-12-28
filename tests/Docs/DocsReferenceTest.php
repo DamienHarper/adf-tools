@@ -29,7 +29,7 @@ final class DocsReferenceTest extends TestCase
     public function testLinksLeadSomewhere(): void
     {
         $root = \dirname(__DIR__, 2);
-        $files = ['README.md', 'CONTRIBUTING.md', 'docs/index.md', 'docs/getting-started.md', 'docs/building.md', 'docs/loading.md', 'docs/transforming.md', 'docs/templates.md', 'docs/comparing.md', 'docs/splitting.md', 'docs/exporting.md', 'docs/reference.md', 'docs/upgrade/v2.md'];
+        $files = ['README.md', 'CONTRIBUTING.md', 'docs/index.md', 'docs/getting-started.md', 'docs/building.md', 'docs/importing.md', 'docs/loading.md', 'docs/transforming.md', 'docs/templates.md', 'docs/comparing.md', 'docs/splitting.md', 'docs/exporting.md', 'docs/reference.md', 'docs/upgrade/v2.md'];
 
         foreach ($files as $file) {
             preg_match_all('/\]\((?!https?:)([^)#\s]*)(?:#([^)]+))?\)/', (string) file_get_contents($root.'/'.$file), $links, PREG_SET_ORDER);

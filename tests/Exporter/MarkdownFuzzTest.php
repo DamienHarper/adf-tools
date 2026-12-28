@@ -6,6 +6,7 @@ namespace DH\Adf\Tests\Exporter;
 
 use DH\Adf\Exporter\HtmlExporter;
 use DH\Adf\Exporter\MarkdownExporter;
+use DH\Adf\Importer\MarkdownImporter;
 use DH\Adf\Node\Block\BulletList;
 use DH\Adf\Node\Block\CodeBlock;
 use DH\Adf\Node\Block\Document;
@@ -38,7 +39,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Exports random documents to Markdown, full of characters which have a meaning in Markdown, and compares what a parser
- * reads with the HTML export: same blocks, same texts, same marks.
+ * reads with the HTML export: same blocks, same texts, same marks. The importer has to read them back too.
  *
  * ADF_FUZZ sets the number of documents of each kind, and ADF_FUZZ_SEED the first of them.
  *
@@ -57,17 +58,18 @@ final class MarkdownFuzzTest extends TestCase
     {
         $first = (int) (getenv('ADF_FUZZ_SEED') ?: 0);
         $converter = new GithubFlavoredMarkdownConverter();
+        $importer = new MarkdownImporter();
 
         for ($seed = $first; $seed < $first + (int) (getenv('ADF_FUZZ') ?: 200); ++$seed) {
             mt_srand($seed);
             $document = new Document()->append(...$this->{'create'.$kind}());
             $markdown = new MarkdownExporter()->export($document);
 
-            $this->assertSame(
-                self::read(new HtmlExporter(null)->export($document)),
-                self::read($converter->convert($markdown)->getContent()),
-                \sprintf("%s, seed %d\n%s\n%s", $kind, $seed, $document->toJson(), $markdown),
-            );
+            $expected = self::read(new HtmlExporter(null)->export($document));
+            $message = \sprintf("%s, seed %d\n%s\n%s", $kind, $seed, $document->toJson(), $markdown);
+
+            $this->assertSame($expected, self::read($converter->convert($markdown)->getContent()), $message);
+            $this->assertSame($expected, self::read(new HtmlExporter(null)->export($importer->import($markdown))), $message);
         }
     }
 

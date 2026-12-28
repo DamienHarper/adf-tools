@@ -14,25 +14,13 @@ use DH\Adf\Node\Inline\InlineCard;
 use DH\Adf\Node\Inline\MediaInline;
 use DH\Adf\Node\MarkNode;
 use DH\Adf\Node\Node;
+use DH\Adf\Url;
 
 /**
  * Base of the exporters: walks through a document and applies the custom renderers.
  */
 abstract class AbstractExporter implements ExporterInterface
 {
-    /**
-     * URL schemes allowed in the exported links and images: the ones the Atlassian editor allows. A URL without scheme
-     * (relative, anchor) is allowed too.
-     *
-     * @see https://unpkg.com/@atlaskit/adf-schema/dist/esm/utils/is-safe-url.js
-     */
-    private const array SAFE_URL_SCHEMES = [
-        'http', 'https', 'ftp', 'ftps', 'gopher', 'integrity', 'file', 'smb', 'dynamicsnav', 'jamfselfservice', 'mailto',
-        'skype', 'callto', 'facetime', 'git', 'irc', 'irc6', 'news', 'nntp', 'feed', 'cvs', 'svn', 'mvn', 'ssh', 'scp',
-        'sftp', 'itms', 'notes', 'hipchat', 'sourcetree', 'urn', 'tel', 'xmpp', 'telnet', 'vnc', 'rdp', 'whatsapp',
-        'slack', 'sip', 'sips', 'magnet',
-    ];
-
     /**
      * @param bool                                   $includeMedia whether the media are exported; they are when $mediaUrl is given
      * @param null|\Closure                          $mediaUrl     returns the URL of a media hosted by Atlassian, which its
@@ -141,14 +129,7 @@ abstract class AbstractExporter implements ExporterInterface
      */
     protected static function isSafeUrl(string $url): bool
     {
-        // browsers ignore the control characters and the spaces around and inside the scheme
-        $url = (string) preg_replace('/[\x00-\x20]+/', '', $url);
-
-        if (1 !== preg_match('/^([^\/?#:]*):/', $url, $matches)) {
-            return true;
-        }
-
-        return \in_array(mb_strtolower($matches[1]), self::SAFE_URL_SCHEMES, true);
+        return Url::isSafe($url);
     }
 
     protected function hasRenderer(Element $element): bool

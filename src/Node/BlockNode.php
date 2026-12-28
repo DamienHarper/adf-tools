@@ -40,7 +40,16 @@ abstract class BlockNode extends Node
     }
 
     /**
-     * Adds nodes to the content. An unknown node, which comes from a loaded document, can go anywhere.
+     * Tells whether the ADF schema allows a node in the content of this one. An unknown node, which comes from a
+     * loaded document, can go anywhere.
+     */
+    public function accepts(Node $node): bool
+    {
+        return $node instanceof UnknownNode || array_any(static::ALLOWED_CONTENT, static fn (string $class): bool => $node instanceof $class);
+    }
+
+    /**
+     * Adds nodes to the content.
      *
      * @throws \InvalidArgumentException when the ADF schema does not allow a node in this one
      */
@@ -281,7 +290,7 @@ abstract class BlockNode extends Node
 
     private function check(Node $node): void
     {
-        if (!$node instanceof UnknownNode && !array_any(static::ALLOWED_CONTENT, static fn (string $class): bool => $node instanceof $class)) {
+        if (!$this->accepts($node)) {
             throw new \InvalidArgumentException(\sprintf('Invalid content type "%s" for node "%s".', $node->getType(), $this->getType()));
         }
     }

@@ -1,7 +1,7 @@
 ---
 id: splitting
 title: Splitting by section
-sidebar_position: 8
+sidebar_position: 9
 description: "Split an ADF document at its headings, with the titles above each section and a maximum length, for a search index or retrieval-augmented generation (RAG)."
 ---
 # Splitting by section

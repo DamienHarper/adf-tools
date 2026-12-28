@@ -1,7 +1,7 @@
 ---
 id: templates
 title: Templates
-sidebar_position: 6
+sidebar_position: 7
 description: "Fill the variables of an ADF document from PHP: texts, line breaks, mentions, lists, whole documents, attributes and URLs."
 ---
 # Templates

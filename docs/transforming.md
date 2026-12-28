@@ -1,7 +1,7 @@
 ---
 id: transforming
 title: Searching and transforming
-sidebar_position: 5
+sidebar_position: 6
 description: "Find the nodes of an ADF document by class, replace or remove them, change its texts and marks, and copy it."
 ---
 # Searching and transforming

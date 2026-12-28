@@ -1,7 +1,7 @@
 ---
 id: exporting
 title: Exporting a document
-sidebar_position: 9
+sidebar_position: 10
 description: "Export ADF documents to HTML, GitHub Flavored Markdown or plain text: options, media, custom renderers and security."
 ---
 # Exporting a document
@@ -67,7 +67,7 @@ echo new HtmlExporter(containerClass: null)->export($paragraph);
 
 ## Markdown
 
-`MarkdownExporter` writes [GitHub Flavored Markdown](https://github.github.com/gfm/). What Markdown cannot tell is written
+`MarkdownExporter` writes [GitHub Flavored Markdown](https://github.github.com/gfm/), which [`MarkdownImporter`](importing.md) reads back. What Markdown cannot tell is written
 in HTML or left out:
 
 | ADF | Markdown |
