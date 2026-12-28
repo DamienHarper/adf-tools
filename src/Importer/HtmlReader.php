@@ -66,6 +66,12 @@ use Dom\HTMLElement;
  */
 final readonly class HtmlReader
 {
+    /**
+     * Written after the bracket of a text which looks like the marker of an alert, and removed from the texts. It is a
+     * private use character.
+     */
+    public const string ESCAPE = "\u{E001}";
+
     /** Lists beyond this depth are read as paragraphs: json_encode() refuses more than 512 levels. */
     private const int MAX_LIST_DEPTH = 50;
 
@@ -128,7 +134,7 @@ final readonly class HtmlReader
     private function readNode(\Dom\Node $node, Context $context, Flow $flow): void
     {
         if ($node instanceof \Dom\Text) {
-            $flow->addText($node->data, $context->getTextMarks(), $context->has(Code::class));
+            $flow->addText($this->unescape($node->data), $context->getTextMarks(), $context->has(Code::class));
 
             return;
         }
@@ -394,7 +400,7 @@ final readonly class HtmlReader
             $break->replaceWith("\n");
         }
 
-        $text = mb_rtrim($element->textContent ?? '', "\n");
+        $text = mb_rtrim($this->unescape($element->textContent ?? ''), "\n");
         $block = new CodeBlock($this->getLanguage($element));
 
         return '' === $text ? $block : $block->append(new Text($text));
@@ -906,6 +912,11 @@ final readonly class HtmlReader
     private function getNumber(Element $element, string $attribute): ?int
     {
         return 1 === preg_match('/^\s*([1-9]\d{0,5})(?:\.\d+)?(?:px)?\s*$/D', $element->getAttribute($attribute) ?? '', $matches) ? (int) $matches[1] : null;
+    }
+
+    private function unescape(string $text): string
+    {
+        return $this->isMarkdown ? str_replace(self::ESCAPE, '', $text) : $text;
     }
 
     private function getText(Element $element): string

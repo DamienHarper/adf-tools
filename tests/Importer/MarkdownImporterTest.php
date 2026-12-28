@@ -83,6 +83,14 @@ final class MarkdownImporterTest extends TestCase
                 ->blockquote()->paragraph()->text('[!TIP] d')->end()->end(),
         ];
 
+        yield 'escaped alerts' => [
+            "> \\[!NOTE\\]\n\n- > \\[!TIP]\n  > a\n\n>     \\[!TIP]",
+            $document()
+                ->blockquote()->paragraph()->text('[!NOTE]')->end()->end()
+                ->bulletList()->item()->paragraph()->text('[!TIP] a')->end()->end()->end()
+                ->blockquote()->codeBlock()->text('\[!TIP]')->end()->end(),
+        ];
+
         yield 'details' => [
             "<details><summary>More</summary>\n\n- **a**\n\n</details>",
             $document()->expand('More')->bulletList()->item()->paragraph()->strong('a')->end()->end()->end()->end(),

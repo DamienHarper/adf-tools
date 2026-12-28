@@ -42,6 +42,10 @@ final readonly class MarkdownImporter implements ImporterInterface
     #[\Override]
     public function import(string $content): Document
     {
-        return $this->reader->read($this->converter->convert(mb_scrub($content, 'UTF-8'))->getContent());
+        $content = mb_scrub($content, 'UTF-8');
+        // the HTML does not tell an escaped "[!NOTE]", which is a text, from the marker of an alert
+        $content = preg_replace('/^([^\[\n]*>[ \t]*\\\\\[)(?=!\w+\\\?\][ \t]*\\\?\r?$)/m', '$1'.HtmlReader::ESCAPE, $content) ?? $content;
+
+        return $this->reader->read($this->converter->convert($content)->getContent());
     }
 }
