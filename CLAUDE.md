@@ -3,9 +3,9 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project overview
-`adf-tools` (namespace `DH\Adf`) builds, parses, transforms and exports documents in the Atlassian Document Format (ADF), the
-JSON format of the rich texts of Jira and Confluence. Active development targets **2.x** on `main` (PHP ≥ 8.4, no runtime
-format of the rich texts of Jira and Confluence. Active development targets **2.x** on `main` (PHP ≥ 8.4, no runtime
+
+`adf-tools` (namespace `DH\Adf`) builds, parses, transforms and exports documents in the Atlassian Document Format (ADF),
+the JSON format of the rich texts of Jira and Confluence. Active development targets **2.x** on `main` (PHP ≥ 8.4, no runtime
 dependency, PHPUnit 13). `1.x` (PHP ≥ 8.1) receives fixes: open their pull requests against the `1.x` branch.
 
 The reference for the format is the JSON schema Atlassian publishes on npm (`@atlaskit/adf-schema`), copied in
