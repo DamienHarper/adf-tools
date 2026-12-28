@@ -135,6 +135,12 @@ textarea {
 #output { margin: 0; padding: 0.9rem 1rem; tab-size: 4; }
 #output.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 #output pre, #output code { margin: 0; }
+#output .tag { color: var(--php-default); }
+#output .value { color: var(--php-string); }
+/* a line that wraps goes on under its start */
+#output .line { display: block; padding-left: calc((var(--indent) + 4) * 1ch); text-indent: calc((var(--indent) + 4) * -1ch); }
+/* cut on the screen, copied in full */
+#output .long { display: inline-block; max-width: 16ch; overflow: hidden; text-indent: 0; text-overflow: ellipsis; vertical-align: bottom; white-space: nowrap; }
 .stale #panel { opacity: 0.45; }
 
 .call { margin: 0; padding: 0.5rem 1rem; border-top: 1px solid var(--line); color: var(--muted); overflow-x: auto; white-space: nowrap; }

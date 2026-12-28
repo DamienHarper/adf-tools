@@ -22,6 +22,8 @@ final class Converter
      * @return array{
      *     documents: int,
      *     html: string,
+     *     formattedHtml: string,
+     *     highlightedHtml: string,
      *     markdown: string,
      *     text: string,
      *     php: string,
@@ -40,10 +42,15 @@ final class Converter
         $document = Document::fromJson($json);
         $generator = new CodeGenerator($localIds);
         $php = $generator->generate($document);
+        $html = new HtmlExporter(includeMedia: $media)->export($document);
+        $formatter = new HtmlFormatter();
+        $formattedHtml = $formatter->format($html);
 
         return [
             'documents' => \count($documents),
-            'html' => new HtmlExporter(includeMedia: $media)->export($document),
+            'html' => $html,
+            'formattedHtml' => $formattedHtml,
+            'highlightedHtml' => $formatter->highlight($formattedHtml),
             'markdown' => new MarkdownExporter(includeMedia: $media)->export($document),
             'text' => new PlainTextExporter()->export($document),
             'php' => $php,
