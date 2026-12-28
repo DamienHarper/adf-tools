@@ -123,6 +123,7 @@ node demo/check.mjs [path of Chrome]       # compares the results in the browser
 ```
 - `demo/src/Converter.php` gives the page all it shows; `CodeGenerator` writes the PHP code of a document from the signatures
   of the builders. `tests/Demo/CodeGeneratorTest.php` runs this code for every node and mark of the schema.
+- `HtmlFormatter` indents the HTML the page shows; `HtmlExporter` writes it on one line.
 - `demo/public/` is the page: no framework, no build, a strict `Content-Security-Policy`. The HTML of a document only goes in
   the sandboxed frame.
 - `.github/workflows/demo.yml` builds and checks it on pull requests, and publishes it on GitHub Pages from `main`.

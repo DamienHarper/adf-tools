@@ -6,7 +6,7 @@ const tabs = [...document.querySelectorAll('[role=tab]')];
 
 const CALLS = {
     preview: media => `new HtmlExporter(${media ? 'includeMedia: true' : ''})->export(Document::fromJson($json))`,
-    html: media => `new HtmlExporter(${media ? 'includeMedia: true' : ''})->export(Document::fromJson($json))`,
+    html: media => `new HtmlExporter(${media ? 'includeMedia: true' : ''})->export(Document::fromJson($json)) // indented here, to read it`,
     markdown: media => `new MarkdownExporter(${media ? 'includeMedia: true' : ''})->export(Document::fromJson($json))`,
     text: () => 'new PlainTextExporter()->export(Document::fromJson($json))',
     php: () => '$json = $document->toJson(); // to send it to Jira or Confluence',
@@ -39,6 +39,9 @@ function show() {
     } else if (tab === 'php') {
         // escaped by highlight_string()
         output.innerHTML = result.highlightedPhp;
+    } else if (tab === 'html') {
+        // escaped by HtmlFormatter
+        output.innerHTML = result.highlightedHtml;
     } else {
         output.textContent = result[tab];
     }
@@ -232,7 +235,7 @@ source.addEventListener('input', () => {
 $('example').addEventListener('change', event => useExample(event.target.value));
 $('media').addEventListener('change', () => { show(); convert(); });
 $('local-ids').addEventListener('change', convert);
-$('copy').addEventListener('click', event => copy(event.currentTarget, () => result?.[tab === 'preview' ? 'html' : tab] ?? ''));
+$('copy').addEventListener('click', event => copy(event.currentTarget, () => result?.[tab === 'html' ? 'formattedHtml' : tab === 'preview' ? 'html' : tab] ?? ''));
 
 $('share').addEventListener('click', event => copy(event.currentTarget, async () => {
     const url = new URL(location.href);
