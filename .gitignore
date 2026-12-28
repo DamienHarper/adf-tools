@@ -1,5 +1,6 @@
 .idea/
 vendor/
+demo/dist/
 tests/coverage/
 .DS_Store
 .php_cs.cache

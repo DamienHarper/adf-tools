@@ -1,4 +1,5 @@
 /.*                     export-ignore
+/demo                   export-ignore
 /docs                   export-ignore
 /tests                  export-ignore
 /tools                  export-ignore
