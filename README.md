@@ -41,6 +41,7 @@ $document = Document::fromJson($json);
 - [Searching and transforming](docs/transforming.md)
 - [Templates](docs/templates.md)
 - [Comparing two versions](docs/comparing.md)
+- [Splitting by section](docs/splitting.md), for a search index or a language model
 - [Exporting a document](docs/exporting.md): HTML, Markdown, plain text
 - [Nodes and marks](docs/reference.md)
 - [Upgrading from 1.x to 2.0](docs/upgrade/v2.md)

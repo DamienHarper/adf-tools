@@ -205,7 +205,11 @@ abstract class BlockNode extends Node
      */
     public function withContent(array $content): static
     {
+        // the current content is not copied for nothing
+        $current = $this->content;
+        $this->content = [];
         $copy = clone $this;
+        $this->content = $current;
         $copy->setContent($content);
 
         return $copy;

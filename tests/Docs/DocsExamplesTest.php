@@ -56,7 +56,7 @@ final class DocsExamplesTest extends TestCase
     {
         $root = \dirname(__DIR__, 2);
 
-        foreach (['README.md', 'docs/index.md', 'docs/getting-started.md', 'docs/building.md', 'docs/loading.md', 'docs/transforming.md', 'docs/templates.md', 'docs/comparing.md', 'docs/exporting.md', 'docs/upgrade/v2.md', 'skills/adf-tools/SKILL.md'] as $file) {
+        foreach (['README.md', 'docs/index.md', 'docs/getting-started.md', 'docs/building.md', 'docs/loading.md', 'docs/transforming.md', 'docs/templates.md', 'docs/comparing.md', 'docs/splitting.md', 'docs/exporting.md', 'docs/upgrade/v2.md', 'skills/adf-tools/SKILL.md'] as $file) {
             preg_match_all('/^```php\n(.+?)^```$(?:\n\n^```(?!php)\w+\n(.+?)\n^```$)?/ms', (string) file_get_contents($root.'/'.$file), $matches, PREG_SET_ORDER);
             $examples = [];
 

@@ -1,7 +1,7 @@
 ---
 id: exporting
 title: Exporting a document
-sidebar_position: 5
+sidebar_position: 9
 description: "Export ADF documents to HTML, GitHub Flavored Markdown or plain text: options, media, custom renderers and security."
 ---
 # Exporting a document

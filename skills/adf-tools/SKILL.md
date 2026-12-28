@@ -1,6 +1,6 @@
 ---
 name: adf-tools
-description: "Use when writing or reviewing PHP code that depends on damienharper/adf-tools 2.x: building Atlassian Document Format (ADF) documents for Jira Cloud or Confluence Cloud (descriptions, comments, pages), loading the ones their APIs return, searching or changing them, or exporting them to HTML, Markdown or plain text. For the 2.x line only; the exporters and the constants of 1.x differ."
+description: "Use when writing or reviewing PHP code that depends on damienharper/adf-tools 2.x: building Atlassian Document Format (ADF) documents for Jira Cloud or Confluence Cloud (descriptions, comments, pages), loading the ones their APIs return, searching, changing, comparing or splitting them, filling templates, or exporting them to HTML, Markdown or plain text. For the 2.x line only; the exporters and the constants of 1.x differ."
 ---
 
 # adf-tools 2.x (damienharper/adf-tools)
@@ -130,3 +130,21 @@ $html = new HtmlExporter()->export($diff->getDocument()); // <ins class="adf-ins
 
 - `isEmpty()`, and `getChanges()`: list of `Change` (`type`, `old`, `new`), one for each block that is not the same.
 - `getDocument()` is made to be exported, by any exporter: never send it to Jira or Confluence.
+
+## Split by section
+
+```php
+use DH\Adf\Exporter\MarkdownExporter;
+use DH\Adf\Node\Block\Document;
+use DH\Adf\Splitter\SectionSplitter;
+
+$document = new Document()->heading(1)->text('Deployment')->end()->paragraph()->text('On Tuesday.')->end();
+$texts = [];
+
+foreach (new SectionSplitter(maxLevel: 3, maxLength: 2000)->split($document) as $section) {
+    $texts[] = implode(' > ', $section->titles)."\n\n".new MarkdownExporter()->export($section->document);
+}
+```
+
+- `$section->document` does not have the heading: put `$section->titles` in what you index.
+- `maxLength` counts characters of Markdown, or what `length: fn (string $text): int` returns.
