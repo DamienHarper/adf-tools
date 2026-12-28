@@ -78,7 +78,23 @@ $document->transform(Text::class, fn (Text $text): array => $text->replaceMatche
   a mark, `$text->getMark(Link::class)`.
 - `transform()` changes the document (`clone` it before to keep the original). Its function returns a node, or a list of
   nodes: `[]` removes the node.
-- `replace($node, ...$nodes)` and `remove($node)` for a single node, `withText()` for another text with the same marks.
+- `replace($node, ...$nodes)` and `remove($node)` for a single node.
+- Texts and attributes do not change: `$text->withText('...')` and `$heading->withAttributes(['level' => 2])` return a copy,
+  with the marks and the content.
+
+## Fill a template
+
+```php
+use DH\Adf\Node\Block\Document;
+use DH\Adf\Node\Inline\Mention;
+use DH\Adf\Template\Template;
+
+$template = new Template(new Document()->paragraph()->text('{{ client }}: ask {{ contact }}')->end());
+$document = $template->render(['client' => 'ACME', 'contact' => new Mention('42', '@Luke')]);
+```
+
+A value is a text, a number, a node, a list of nodes or a `Document`. Blocks need a paragraph with the variable alone. A
+missing value throws. There is no loop nor condition: build these parts in PHP and give them as values.
 
 ## Export
 

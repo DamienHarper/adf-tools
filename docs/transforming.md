@@ -105,13 +105,25 @@ echo count($document->find(InlineCard::class));
 2
 ```
 
-To change the marks of a node, remove some with `unmark()` and add others with `mark()`:
+## Changing attributes and marks
+
+The attributes do not change either: `withAttributes()` returns a copy of a node or of a mark, with its content, where the
+given attributes replace the ones it has. They have their name in the JSON form, and `null` removes one:
+
+```php
+// titles one level lower, up to the last one
+$document->transform(Heading::class, fn (Heading $heading): Heading => $heading->withAttributes([
+    'level' => min(6, $heading->getLevel() + 1),
+]));
+```
+
+`mark()` adds marks to a node, `unmark()` removes the ones of a class, and `transformMarks()` replaces them:
 
 ```php
 foreach ($document->find(Text::class) as $text) {
-    if ('https://example.com/plan' === $text->getMark(Link::class)?->getHref()) {
-        $text->unmark(Link::class)->mark(new Link('https://example.com/plan/2'));
-    }
+    $text->transformMarks(Link::class, fn (Link $link): Link => $link->withAttributes([
+        'href' => $link->getHref().'?source=jira',
+    ]));
 }
 ```
 

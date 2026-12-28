@@ -39,6 +39,7 @@ $document = Document::fromJson($json);
 - [Building a document](docs/building.md)
 - [Loading a document](docs/loading.md)
 - [Searching and transforming](docs/transforming.md)
+- [Templates](docs/templates.md)
 - [Exporting a document](docs/exporting.md): HTML, Markdown, plain text
 - [Nodes and marks](docs/reference.md)
 - [Upgrading from 1.x to 2.0](docs/upgrade/v2.md)

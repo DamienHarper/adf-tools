@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DH\Adf\Tests\Node;
 
+use DH\Adf\Enum\PanelType;
 use DH\Adf\Node\Block\Blockquote;
 use DH\Adf\Node\Block\Document;
 use DH\Adf\Node\Block\Heading;
@@ -14,9 +15,11 @@ use DH\Adf\Node\Inline\InlineCard;
 use DH\Adf\Node\Inline\Mention;
 use DH\Adf\Node\Inline\Text;
 use DH\Adf\Node\InlineNode;
+use DH\Adf\Node\Mark\Border;
 use DH\Adf\Node\Mark\Em;
 use DH\Adf\Node\Mark\Link;
 use DH\Adf\Node\Mark\Strong;
+use DH\Adf\Node\MarkNode;
 use DH\Adf\Node\Node;
 use DH\Adf\Node\UnknownMark;
 use DH\Adf\Node\UnknownNode;
@@ -249,6 +252,66 @@ final class TransformTest extends TestCase
         $this->assertSame($text, $text->unmark(Link::class, Em::class));
         $this->assertNotInstanceOf(Link::class, $text->getMark(Link::class));
         $this->assertSame('{"type":"text","marks":[{"type":"strong"}],"text":"x"}', $text->toJson());
+    }
+
+    public function testTransformMarks(): void
+    {
+        $text = new Text('x', new Strong(), new Link('https://example.com/a', 'Title'), new Em());
+        $text->transformMarks(Link::class, static fn (Link $link): MarkNode => $link->withAttributes(['href' => 'https://example.com/b']))
+            ->transformMarks(Em::class, static fn (): array => [])
+        ;
+
+        $this->assertSame('{"type":"text","marks":[{"type":"strong"},{"type":"link","attrs":{"href":"https:\/\/example.com\/b","title":"Title"}}],"text":"x"}', $text->toJson());
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid mark "border" for node "text".');
+
+        $text->transformMarks(Strong::class, static fn (): MarkNode => new Border(1, '#000000'));
+    }
+
+    public function testWithAttributes(): void
+    {
+        $heading = Heading::load(['type' => 'heading', 'attrs' => ['level' => 1, 'localId' => 'a', 'future' => 'x'], 'marks' => [['type' => 'alignment', 'attrs' => ['align' => 'end']]], 'content' => [['type' => 'text', 'text' => 'x']]]);
+        $json = $heading->toJson();
+        $copy = $heading->withAttributes(['level' => 2, 'future' => null]);
+
+        $this->assertSame(2, $copy->getLevel());
+        $this->assertSame(['level' => 2, 'localId' => 'a'], $copy->getAttributes());
+        $this->assertSame($heading->getMarks(), $copy->getMarks());
+        $this->assertSame($copy, $copy->getContent()[0]->getParent());
+        $this->assertSame($heading, $heading->getContent()[0]->getParent());
+        $this->assertSame($json, $heading->toJson());
+
+        $this->assertSame(PanelType::Error, new Panel()->withAttributes(['panelType' => PanelType::Error])->getPanelType());
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    #[DataProvider('provideWithInvalidAttributesCases')]
+    public function testWithInvalidAttributes(array $attributes, string $message): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
+
+        new Heading(1)->withAttributes($attributes);
+    }
+
+    public static function provideWithInvalidAttributesCases(): iterable
+    {
+        yield 'invalid value' => [['level' => 7], 'Invalid level 7 for "heading"'];
+
+        yield 'missing' => [['level' => null], 'Missing attribute "level" for "heading".'];
+
+        yield 'unknown' => [['size' => 1], 'Unknown attribute "size" for "heading".'];
+    }
+
+    public function testUnknownNodeWithAttributes(): void
+    {
+        $node = $this->loadUnknown()->getContent()[0]->withAttributes(['size' => 1]);
+
+        $this->assertInstanceOf(UnknownNode::class, $node);
+        $this->assertSame('{"type":"future","attrs":{"size":1},"content":[{"type":"text","text":"x"}]}', $node->toJson());
     }
 
     public function testWithTextKeepsUnknownMarks(): void

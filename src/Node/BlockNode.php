@@ -197,6 +197,15 @@ abstract class BlockNode extends Node
     }
 
     #[\Override]
+    public function withAttributes(array $attributes): static
+    {
+        $copy = parent::withAttributes($attributes);
+        $copy->setContent(array_map(static fn (Node $node): Node => clone $node, $this->content));
+
+        return $copy;
+    }
+
+    #[\Override]
     public function jsonSerialize(): array
     {
         return parent::jsonSerialize() + ['content' => $this->content];

@@ -68,6 +68,28 @@ abstract class Element implements \JsonSerializable
         return $this->getAttributes()[$name] ?? null;
     }
 
+    /**
+     * Returns a copy of the element with other attributes: the given ones replace the ones of the element, by their name in
+     * the JSON form, and null removes one.
+     *
+     * @param array<array-key, mixed> $attributes
+     *
+     * @throws \InvalidArgumentException when an attribute is not valid, or is not one of the element
+     */
+    public function withAttributes(array $attributes): static
+    {
+        $values = array_map(static fn (mixed $value): mixed => $value instanceof \BackedEnum ? $value->value : $value, $attributes);
+        $copy = static::load(array_replace($this->withoutChildren(), ['attrs' => array_replace($this->getAttributes(), $values)]));
+        $unknown = array_diff_key($copy->extraAttributes, $this->extraAttributes);
+
+        // nothing is known of the attributes of an unknown element
+        if ('' !== static::TYPE && [] !== $unknown) {
+            throw new \InvalidArgumentException(\sprintf('Unknown attribute "%s" for "%s".', array_key_first($unknown), static::TYPE));
+        }
+
+        return $copy;
+    }
+
     public function toJson(): string
     {
         return json_encode($this, JSON_THROW_ON_ERROR);
@@ -181,6 +203,16 @@ abstract class Element implements \JsonSerializable
             static::TYPE,
             implode('", "', array_column($enum::cases(), 'value')),
         ));
+    }
+
+    /**
+     * Returns the JSON form without the elements inside this one, which are objects.
+     *
+     * @return array<array-key, mixed>
+     */
+    private function withoutChildren(): array
+    {
+        return array_diff_key($this->jsonSerialize(), ['content' => true, 'marks' => true]);
     }
 
     private function keepExtraAttributes(Attributes $attributes, bool $strict): void

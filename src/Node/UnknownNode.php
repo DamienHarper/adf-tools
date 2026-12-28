@@ -59,7 +59,7 @@ final class UnknownNode extends BlockNode
             $data['content'] = $this->getContent();
         }
 
-        if (isset($data['marks'])) {
+        if (isset($data['marks']) || [] !== $this->getMarks()) {
             $data['marks'] = $this->getMarks();
         }
 
