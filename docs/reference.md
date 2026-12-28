@@ -1,7 +1,7 @@
 ---
 id: reference
 title: Nodes and marks
-sidebar_position: 7
+sidebar_position: 11
 description: "Every node and mark of the Atlassian Document Format in adf-tools: classes, builder methods, arguments, where they go and what they contain."
 ---
 # Nodes and marks

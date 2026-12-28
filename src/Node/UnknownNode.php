@@ -13,6 +13,11 @@ namespace DH\Adf\Node;
  */
 final class UnknownNode extends BlockNode
 {
+    /** What an unknown node can contain is unknown too. */
+    protected const array ALLOWED_CONTENT = [
+        Node::class,
+    ];
+
     protected const bool HAS_LOCAL_ID = false;
 
     /** @var array<array-key, mixed> */
@@ -50,11 +55,11 @@ final class UnknownNode extends BlockNode
     {
         $data = $this->data;
 
-        if (isset($data['content'])) {
+        if (isset($data['content']) || [] !== $this->getContent()) {
             $data['content'] = $this->getContent();
         }
 
-        if (isset($data['marks'])) {
+        if (isset($data['marks']) || [] !== $this->getMarks()) {
             $data['marks'] = $this->getMarks();
         }
 

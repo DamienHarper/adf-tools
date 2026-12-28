@@ -44,6 +44,10 @@ the PHP code that builds it. The library runs in your browser, the document is n
 - [Building a document](docs/building.md)
 - [Importing Markdown and HTML](docs/importing.md)
 - [Loading a document](docs/loading.md)
+- [Searching and transforming](docs/transforming.md)
+- [Templates](docs/templates.md)
+- [Comparing two versions](docs/comparing.md)
+- [Splitting by section](docs/splitting.md), for a search index or a language model
 - [Exporting a document](docs/exporting.md): HTML, Markdown, plain text
 - [Nodes and marks](docs/reference.md)
 - [Upgrading from 1.x to 2.0](docs/upgrade/v2.md)

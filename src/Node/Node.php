@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node;
 
+use DH\Adf\Diff\ChangeMark;
+
 /**
  * Node of a document.
  *
@@ -34,6 +36,14 @@ abstract class Node extends Element
 
     /** @var list<MarkNode> */
     private array $marks = [];
+
+    /**
+     * Copies the node, which has no parent, and its content.
+     */
+    public function __clone()
+    {
+        $this->parent = null;
+    }
 
     /**
      * Returns the node this one was added to.
@@ -83,21 +93,86 @@ abstract class Node extends Element
     }
 
     /**
-     * Adds marks to the node.
+     * Adds marks to the node. An unknown mark, which comes from a loaded document, can go anywhere.
      *
      * @throws \InvalidArgumentException when the ADF schema does not allow a mark on the node
      */
     public function mark(MarkNode ...$marks): static
     {
         foreach ($marks as $mark) {
-            if (!\in_array($mark::class, static::ALLOWED_MARKS, true)) {
-                throw new \InvalidArgumentException(\sprintf('Invalid mark "%s" for node "%s".', $mark->getType(), $this->getType()));
-            }
-
+            $this->checkMark($mark);
             $this->marks[] = $mark;
         }
 
         return $this;
+    }
+
+    /**
+     * Returns the first mark of a class, or null when the node does not have it.
+     *
+     * @template T of MarkNode
+     *
+     * @param class-string<T> $class
+     *
+     * @return null|T
+     */
+    public function getMark(string $class): ?MarkNode
+    {
+        return array_find($this->marks, static fn (MarkNode $mark): bool => $mark instanceof $class);
+    }
+
+    /**
+     * Removes the marks of the given classes.
+     *
+     * @param class-string<MarkNode> ...$classes
+     */
+    public function unmark(string ...$classes): static
+    {
+        $this->marks = array_values(array_filter($this->marks, static fn (MarkNode $mark): bool => !array_any($classes, static fn (string $class): bool => $mark instanceof $class)));
+
+        return $this;
+    }
+
+    /**
+     * Replaces the marks of a class by what a function returns for each of them: a mark (the same one to keep it) or a list
+     * of marks, empty to remove it.
+     *
+     * @template T of MarkNode
+     *
+     * @param class-string<T>                        $class
+     * @param \Closure(T): (list<MarkNode>|MarkNode) $transformer
+     *
+     * @throws \InvalidArgumentException when the ADF schema does not allow a mark on the node
+     */
+    public function transformMarks(string $class, \Closure $transformer): static
+    {
+        $marks = [];
+
+        foreach ($this->marks as $mark) {
+            $replacements = $mark instanceof $class ? $transformer($mark) : $mark;
+
+            foreach ($replacements instanceof MarkNode ? [$replacements] : $replacements as $replacement) {
+                // a loaded mark stays, even where the schema does not allow it
+                if ($replacement !== $mark) {
+                    $this->checkMark($replacement);
+                }
+
+                $marks[] = $replacement;
+            }
+        }
+
+        $this->marks = $marks;
+
+        return $this;
+    }
+
+    #[\Override]
+    public function withAttributes(array $attributes): static
+    {
+        $copy = parent::withAttributes($attributes);
+        $copy->marks = $this->marks;
+
+        return $copy;
     }
 
     #[\Override]
@@ -172,5 +247,12 @@ abstract class Node extends Element
     {
         // the builders tell the type of the parent
         $this->parent = $parent; // @phpstan-ignore assign.propertyType
+    }
+
+    private function checkMark(MarkNode $mark): void
+    {
+        if (!$mark instanceof UnknownMark && !$mark instanceof ChangeMark && !\in_array($mark::class, static::ALLOWED_MARKS, true)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid mark "%s" for node "%s".', $mark->getType(), $this->getType()));
+        }
     }
 }

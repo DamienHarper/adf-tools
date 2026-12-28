@@ -166,7 +166,7 @@ $document = new Document()->append($list);
 ```
 
 Both ways mix: `$list->item()` works on the list above. A node has a single parent, the last one
-it was added to: to put the same content at two places, build it twice.
+it was added to: to put the same content at two places, `clone` it.
 
 ## What is checked
 

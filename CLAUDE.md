@@ -4,9 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-`adf-tools` (namespace `DH\Adf`) builds, imports, parses and exports documents in the Atlassian Document Format (ADF), the JSON
-format of the rich texts of Jira and Confluence. Active development targets **2.x** on `main` (PHP ≥ 8.4, no runtime
-dependency, PHPUnit 13). `1.x` (PHP ≥ 8.1) receives fixes: open their pull requests against the `1.x` branch.
+`adf-tools` (namespace `DH\Adf`) builds, imports, parses, transforms and exports documents in the Atlassian Document
+Format (ADF), the JSON format of the rich texts of Jira and Confluence. Active development targets **2.x** on `main`
+(PHP ≥ 8.4, no runtime dependency, PHPUnit 13). `1.x` (PHP ≥ 8.1) receives fixes: open their pull requests against the
+`1.x` branch.
 
 The reference for the format is the JSON schema Atlassian publishes on npm (`@atlaskit/adf-schema`), copied in
 `tests/Schema/adf-schema.json`: check a node, an attribute or an allowed child against it, never from memory.
@@ -77,6 +78,15 @@ of `main`: keep its name.
 - **Loading** (`Document::load()`, `Document::fromJson()`) is lenient: what this library does not know, or finds invalid, is
   kept as `UnknownNode`, `UnknownMark` or extra attributes, and serialized as it was. `strict: true` throws instead.
   **Building** (`append()`, `mark()`, constructors) always checks.
+- **Searching and transforming** (`find()`, `transform()`, `replace()` on `BlockNode`) change the tree in place and check
+  the schema for what they add only: a loaded node stays where it was. An `UnknownNode` goes anywhere. `clone` is deep;
+  the marks, which never change, are shared.
+- `Template\Template` replaces the `{{ name }}` of a document in a single `transform()`, so that a value is never read as a
+  template.
+- `Diff\Differ` compares two documents: `Sequence` matches the blocks which are the same, a similarity of their words pairs
+  the others, then `Sequence` matches the words. Its result has `ChangeMark`s, which are not in the ADF schema: the exporters
+  know them.
+- `Splitter\SectionSplitter` cuts a document at its headings, then the long sections between their blocks, items or rows.
 - `Importer\HtmlReader` turns the elements of an HTML page into nodes; `MarkdownImporter` converts to HTML with
   `league/commonmark` (suggested, not required) and uses it too. `Flow` collects the texts in paragraphs, `Fitter` adapts
   the blocks the schema does not allow somewhere. An imported document is always valid, and what the exporters write is read

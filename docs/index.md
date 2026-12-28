@@ -13,6 +13,10 @@ description: "Overview of adf-tools, a PHP library to build, read and export doc
 - **Import** Markdown and HTML, always as a valid document: [Importing Markdown and HTML](importing.md)
 - **Load** the documents of the Atlassian APIs without losing anything, even what this library does not know:
   [Loading a document](loading.md)
+- **Search and transform** them: [Searching and transforming](transforming.md)
+- **Fill** a document with variables, to create tickets in series: [Templates](templates.md)
+- **Compare** two versions of a document, and show what changed: [Comparing two versions](comparing.md)
+- **Split** them by section, for a search index or a language model: [Splitting by section](splitting.md)
 - **Export** them to HTML, to Markdown or to plain text, with your own rendering of any element:
   [Exporting a document](exporting.md)
 
@@ -46,6 +50,10 @@ the PHP code that builds it.
 | [Building a document](building.md) | Fluent interface, node objects, marks, what is checked |
 | [Importing Markdown and HTML](importing.md) | From a changelog, a rich text editor, a language model: options, custom readers, what is adapted |
 | [Loading a document](loading.md) | From JSON or an array, unknown elements, strict mode, walking through a document |
+| [Searching and transforming](transforming.md) | Finding nodes, replacing them, changing the texts and the marks |
+| [Templates](templates.md) | Variables in a document, and their values |
+| [Comparing two versions](comparing.md) | What changed, as a list, in HTML, in Markdown or in plain text |
+| [Splitting by section](splitting.md) | One text for each heading, with its titles and a maximum length |
 | [Exporting a document](exporting.md) | HTML, Markdown, plain text, media, custom renderers, security |
 | [Nodes and marks](reference.md) | Every node and mark, their arguments and where they go |
 | [Upgrading to 2.0](upgrade/v2.md) | What changes from 1.x |
