@@ -12,6 +12,11 @@ The tests also run the examples of the documentation (`README.md`, `docs/`, `ski
 the code block after them. [docs/reference.md](docs/reference.md) is generated: run `composer docs:reference` after
 changing a node, a mark or an enum.
 
+## Online Demo
+
+The [demo](https://damienharper.github.io/adf-tools/) is in `demo/`: build it with `composer demo:build`, and open it with
+`composer demo:serve`.
+
 ## Code Quality
 
 Before submitting a pull request, please run the following checks locally:

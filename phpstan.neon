@@ -9,6 +9,7 @@ parameters:
         constant: 100
 
     paths:
+        - demo/src
         - src
         - tests/Types
 

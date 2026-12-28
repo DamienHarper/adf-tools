@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-state="loading">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>adf-tools demo: Atlassian Document Format to HTML, Markdown and PHP</title>
+    <meta name="description" content="Paste a document in the Atlassian Document Format (ADF) of Jira or Confluence: see its HTML, its Markdown, its text, and the PHP code that builds it.">
+    <meta property="og:title" content="adf-tools demo">
+    <meta property="og:description" content="Turn the Atlassian Document Format of Jira and Confluence into HTML, Markdown and PHP code, in your browser.">
+    <meta property="og:type" content="website">
+    <!-- connect-src: the runtime reads the PHP extensions, once decompressed, from blob: and an empty libxml from data: -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' blob: data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="app.css">
+    <link rel="modulepreload" href="php.js">
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+    <h1>adf-tools</h1>
+    <p>Paste a Jira or Confluence document (ADF). Get its HTML, its Markdown, and the PHP code that builds it.</p>
+    <nav aria-label="Project">
+        <a href="https://github.com/DamienHarper/adf-tools">GitHub</a>
+        <a href="https://github.com/DamienHarper/adf-tools/blob/main/docs/index.md">Documentation</a>
+        <a href="https://packagist.org/packages/damienharper/adf-tools">Packagist</a>
+    </nav>
+</header>
+
+<main>
+    <section class="source" aria-labelledby="source-title">
+        <div class="bar">
+            <h2 id="source-title"><label for="source">ADF</label></h2>
+            <label class="visually-hidden" for="example">Example</label>
+            <select id="example">
+                <option value="" disabled>Your document</option>
+                <option value="issue" selected>Jira issue</option>
+                <option value="page">Confluence page</option>
+                <option value="api">Response of the Jira API</option>
+                <option value="unknown">Unknown elements</option>
+            </select>
+            <span class="spacer"></span>
+            <button type="button" id="format">Format</button>
+            <button type="button" id="share">Copy link</button>
+        </div>
+        <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-describedby="message"></textarea>
+        <p id="message" class="message" role="status" hidden></p>
+    </section>
+
+    <section class="result" aria-label="Result">
+        <div class="bar">
+            <div role="tablist" aria-label="Formats">
+                <button type="button" role="tab" id="tab-preview" aria-controls="panel" aria-selected="true">Preview</button>
+                <button type="button" role="tab" id="tab-html" aria-controls="panel" aria-selected="false" tabindex="-1">HTML</button>
+                <button type="button" role="tab" id="tab-markdown" aria-controls="panel" aria-selected="false" tabindex="-1">Markdown</button>
+                <button type="button" role="tab" id="tab-text" aria-controls="panel" aria-selected="false" tabindex="-1">Text</button>
+                <button type="button" role="tab" id="tab-php" aria-controls="panel" aria-selected="false" tabindex="-1">PHP</button>
+            </div>
+            <span class="spacer"></span>
+            <label class="option" data-tabs="preview html markdown"><input type="checkbox" id="media"> Images</label>
+            <label class="option" data-tabs="php" hidden><input type="checkbox" id="local-ids"> Local IDs</label>
+            <button type="button" id="copy">Copy</button>
+        </div>
+        <div id="panel" role="tabpanel" aria-labelledby="tab-preview" tabindex="0">
+            <iframe id="preview" title="Preview of the document" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+            <pre id="output" hidden></pre>
+        </div>
+        <p class="call"><code id="call"></code></p>
+    </section>
+</main>
+
+<footer>
+    <p id="runtime">Starting PHP…</p>
+    <p>The library runs in your browser: your document is not sent anywhere. A copied link contains the whole document.</p>
+    <p>Install it with <code>composer require damienharper/adf-tools</code>.</p>
+</footer>
+</body>
+</html>

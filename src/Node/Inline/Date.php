@@ -40,7 +40,8 @@ final class Date extends InlineNode
      */
     public function getDate(): \DateTimeImmutable
     {
-        return new \DateTimeImmutable('@'.intdiv((int) $this->timestamp, 1_000));
+        // the milliseconds do not fit in an integer of 32 bits, as in PHP compiled to WebAssembly
+        return new \DateTimeImmutable('@'.floor((float) $this->timestamp / 1_000));
     }
 
     #[\Override]
