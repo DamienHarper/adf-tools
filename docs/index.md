@@ -38,6 +38,9 @@ echo new MarkdownExporter()->export($document);
 Hello **world**!
 ```
 
+The [online demo](https://damienharper.github.io/adf-tools/) shows what the library does with a document you paste, and
+the PHP code that builds it.
+
 ## Pages
 
 | Page | Content |

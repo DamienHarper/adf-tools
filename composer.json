@@ -37,6 +37,7 @@
   },
   "autoload-dev": {
     "psr-4": {
+      "DH\\Adf\\Demo\\": "demo/src",
       "DH\\Adf\\Tests\\": "tests"
     }
   },
@@ -51,6 +52,8 @@
     "testdox": "./vendor/bin/phpunit --colors=always --testdox --no-coverage",
     "schema:update": "@php tests/Schema/update.php",
     "docs:reference": "@php tests/Docs/generate.php",
+    "demo:build": "@php demo/build.php",
+    "demo:serve": "@php -S localhost:8000 -t demo/dist",
     "cs-fix": "tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --using-cache=no --verbose --ansi --allow-unsupported-php-version=yes",
     "cs-check": "tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --using-cache=no --verbose --ansi --dry-run --allow-unsupported-php-version=yes",
     "phpstan": "tools/phpstan/vendor/bin/phpstan --memory-limit=1G --ansi analyse",

@@ -106,6 +106,22 @@ of `main`: keep its name.
   example of 1.x with `// 1.x`. A new page has to be added to the lists of `tests/Docs/`.
 - `skills/adf-tools/SKILL.md` is for the coding agents of the applications: keep it in step with the docs.
 
+## Online demo (`demo/`)
+
+https://damienharper.github.io/adf-tools/ runs `src/` in the browser with [php-wasm](https://github.com/seanmorris/php-wasm) (PHP 8.4,
+32-bit integers), without server nor npm. It is not part of the package.
+```bash
+composer demo:build                        # demo/dist: downloads php-wasm, checked against its hash
+composer demo:serve                        # http://localhost:8000
+node demo/check.mjs [path of Chrome]       # compares the results in the browser with the ones of the PHP that built the demo
+```
+- `demo/src/Converter.php` gives the page all it shows; `CodeGenerator` writes the PHP code of a document from the signatures
+  of the builders. `tests/Demo/CodeGeneratorTest.php` runs this code for every node and mark of the schema.
+- `demo/public/` is the page: no framework, no build, a strict `Content-Security-Policy`. The HTML of a document only goes in
+  the sandboxed frame.
+- `.github/workflows/demo.yml` builds and checks it on pull requests, and publishes it on GitHub Pages from `main`.
+- To update php-wasm, change the URLs and the hashes in `demo/build.php`; the name of its `.wasm` file changes too.
+
 ## Security
 
 A document comes from the users of Jira or Confluence: its values are untrusted. An exporter escapes every value it

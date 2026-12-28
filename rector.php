@@ -6,7 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddSeeTestAnnotationRector;
 
 return RectorConfig::configure()
-    ->withPaths([__DIR__.'/src', __DIR__.'/tests'])
+    ->withPaths([__DIR__.'/demo/src', __DIR__.'/src', __DIR__.'/tests'])
     ->withPhpSets(php84: true)
     ->withPreparedSets(
         deadCode: true,
