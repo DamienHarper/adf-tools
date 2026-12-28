@@ -1,0 +1,104 @@
+{
+  "id": "10042",
+  "key": "SHOP-42",
+  "fields": {
+    "summary": "Export the archived projects",
+    "issuetype": {
+      "name": "Story"
+    },
+    "description": {
+      "version": 1,
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The export has to include the "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "strong"
+                }
+              ],
+              "text": "archived"
+            },
+            {
+              "type": "text",
+              "text": " projects."
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "CSV"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "JSON"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "comment": {
+      "total": 1,
+      "comments": [
+        {
+          "id": "10501",
+          "author": {
+            "displayName": "Sam"
+          },
+          "body": {
+            "version": 1,
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "mention",
+                    "attrs": {
+                      "id": "5b10ac8d82e05b22cc7d4ef5",
+                      "text": "@Maya"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": " can we do it in two steps?"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

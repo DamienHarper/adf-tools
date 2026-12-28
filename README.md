@@ -36,6 +36,9 @@ $document = Document::fromJson($json);
 $document = new MarkdownImporter()->import('Hello **world**!'); // HtmlImporter for HTML
 ```
 
+**[Try it online](https://damienharper.github.io/adf-tools/)**: paste a document of Jira or Confluence, see its HTML, its Markdown and
+the PHP code that builds it. The library runs in your browser, the document is not sent anywhere.
+
 ## Documentation
 - [Getting started](docs/getting-started.md)
 - [Building a document](docs/building.md)

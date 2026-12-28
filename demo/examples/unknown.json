@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Atlassian adds elements to the format. "
+        },
+        {
+          "type": "text",
+          "text": "adf-tools keeps the ones it does not know",
+          "marks": [
+            {
+              "type": "sparkle",
+              "attrs": {
+                "level": 3
+              }
+            },
+            {
+              "type": "strong"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": ", so that nothing is lost when a document is saved."
+        }
+      ]
+    },
+    {
+      "type": "poll",
+      "attrs": {
+        "question": "Ship it?"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The content of an unknown element is exported all the same."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "attrs": {
+        "panelType": "info",
+        "mood": "calm"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "This panel has an attribute that is not in the schema."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

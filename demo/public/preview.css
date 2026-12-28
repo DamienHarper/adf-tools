@@ -1,0 +1,53 @@
+/* Styles of the preview: the classes are the ones HtmlExporter writes. */
+:root { color-scheme: light dark; }
+body { margin: 0; padding: 1.25rem 1.5rem; color: light-dark(#13202e, #e3eaf2); background: light-dark(#fff, #15212e); font: 0.9375rem/1.6 system-ui, sans-serif; overflow-wrap: break-word; }
+.adf-container { max-width: 46rem; }
+.adf-container > :first-child { margin-top: 0; }
+h1, h2, h3, h4, h5, h6 { margin: 1.5em 0 0.5em; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.1rem; }
+h4, h5, h6 { font-size: 1rem; }
+p { margin: 0.6em 0; }
+a { color: light-dark(#0b57c4, #8ab8ff); }
+img { max-width: 100%; height: auto; }
+hr { border: 0; border-top: 1px solid light-dark(#d3dbe4, #2a3a4b); margin: 1.5rem 0; }
+ul, ol { padding-left: 1.5rem; }
+li > p { margin: 0.2em 0; }
+blockquote { margin: 1em 0; padding-left: 1rem; border-left: 2px solid light-dark(#b9c4d0, #43566a); color: light-dark(#526173, #a9b8c8); }
+code, pre { font: 0.8125rem/1.6 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+code, pre { background: light-dark(#eef1f5, #0e1822); border-radius: 4px; }
+code { padding: 0.1em 0.35em; }
+pre { padding: 0.8rem 1rem; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { padding: 0.4rem 0.7rem; border: 1px solid light-dark(#d3dbe4, #35485b); text-align: left; vertical-align: top; }
+th { background: light-dark(#eef1f5, #1d2c3b); }
+th > p, td > p { margin: 0; }
+.adf-panel { display: flex; gap: 0.6rem; margin: 1em 0; padding: 0.5rem 0.9rem; border-radius: 6px; background: light-dark(#e6effc, #17304f); }
+.adf-panel-content { flex: 1; min-width: 0; }
+.adf-panel-icon { padding-top: 0.55em; }
+.adf-panel-note { background: light-dark(#efe9fb, #2e2350); }
+.adf-panel-success, .adf-panel-tip { background: light-dark(#e0f5ea, #123a2a); }
+.adf-panel-warning { background: light-dark(#fff3d1, #453309); }
+.adf-panel-error { background: light-dark(#fde7e3, #4d1f19); }
+/* its color is the one of the document, made for a light theme */
+.adf-panel-custom { color-scheme: light; color: #13202e; }
+.adf-status { padding: 0.1em 0.45em; border-radius: 3px; background: light-dark(#e1e6ec, #34465a); font-size: 0.75rem; font-weight: 700; }
+.adf-status-blue { background: light-dark(#d9e7ff, #1b3f73); }
+.adf-status-green { background: light-dark(#cdf0dd, #14523a); }
+.adf-status-yellow { background: light-dark(#ffe9ae, #5c4407); }
+.adf-status-red { background: light-dark(#ffd6cf, #6b271e); }
+.adf-status-purple { background: light-dark(#e6dcfb, #44317a); }
+.adf-mention, .adf-date { padding: 0.05em 0.4em; border-radius: 1em; background: light-dark(#e1e6ec, #2b3d50); }
+.adf-task-list, .adf-decision-list { padding-left: 0; list-style: none; }
+.adf-task-list .adf-task-list { padding-left: 1.5rem; }
+.adf-task-checkbox { margin: 0 0.5rem 0 0; }
+.adf-mediasingle { margin: 1em 0; }
+.adf-mediasingle figcaption { color: light-dark(#526173, #96a6b8); font-size: 0.875rem; }
+.adf-decision { margin: 0.4em 0; padding: 0.45rem 0.8rem; border-radius: 4px; background: light-dark(#eef1f5, #1d2c3b); }
+.adf-expand, .adf-extension { margin: 1em 0; padding: 0.5rem 0.9rem; border: 1px solid light-dark(#d3dbe4, #35485b); border-radius: 6px; }
+.adf-expand-title { font-weight: 600; }
+.adf-layout { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.adf-layout-column { flex: 1 1 12rem; min-width: 0; }
+.adf-placeholder { color: light-dark(#526173, #96a6b8); }
