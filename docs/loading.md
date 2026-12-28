@@ -1,7 +1,7 @@
 ---
 id: loading
 title: Loading a document
-sidebar_position: 4
+sidebar_position: 5
 description: "Load ADF documents from JSON or from an array, keep the elements the library does not know, check them in strict mode, and walk through the nodes."
 ---
 # Loading a document

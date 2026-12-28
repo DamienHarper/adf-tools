@@ -32,6 +32,14 @@ abstract class BlockNode extends Node
     }
 
     /**
+     * Tells whether the ADF schema allows a node in the content of this one.
+     */
+    public function accepts(Node $node): bool
+    {
+        return array_any(static::ALLOWED_CONTENT, static fn (string $class): bool => $node instanceof $class);
+    }
+
+    /**
      * Adds nodes to the content.
      *
      * @throws \InvalidArgumentException when the ADF schema does not allow a node in this one
@@ -39,7 +47,7 @@ abstract class BlockNode extends Node
     public function append(Node ...$nodes): static
     {
         foreach ($nodes as $node) {
-            if (!array_any(static::ALLOWED_CONTENT, static fn (string $class): bool => $node instanceof $class)) {
+            if (!$this->accepts($node)) {
                 throw new \InvalidArgumentException(\sprintf('Invalid content type "%s" for node "%s".', $node->getType(), $this->getType()));
             }
 

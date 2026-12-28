@@ -1,6 +1,6 @@
 ---
 name: adf-tools
-description: "Use when writing or reviewing PHP code that depends on damienharper/adf-tools 2.x: building Atlassian Document Format (ADF) documents for Jira Cloud or Confluence Cloud (descriptions, comments, pages), loading the ones their APIs return, or exporting them to HTML, Markdown or plain text. For the 2.x line only; the exporters and the constants of 1.x differ."
+description: "Use when writing or reviewing PHP code that depends on damienharper/adf-tools 2.x: building Atlassian Document Format (ADF) documents for Jira Cloud or Confluence Cloud (descriptions, comments, pages), turning Markdown or HTML into ADF, loading the ones their APIs return, or exporting them to HTML, Markdown or plain text. For the 2.x line only; the exporters and the constants of 1.x differ."
 ---
 
 # adf-tools 2.x (damienharper/adf-tools)
@@ -42,6 +42,23 @@ $description = json_encode(['description' => $document], JSON_THROW_ON_ERROR);
 - For a content built in a loop, `append()` takes node objects: `new BulletList()->append(new ListItem()->append(...))`.
 - A node where the schema does not allow it throws an `\InvalidArgumentException`. Not checked: empty texts and lists
   without item, which Jira refuses, and text colors, to write `#rrggbb`.
+
+## Import Markdown or HTML
+
+```php
+use DH\Adf\Importer\HtmlImporter;
+use DH\Adf\Importer\MarkdownImporter;
+
+$document = new MarkdownImporter()->import("## Title\n\n- [x] **done**");
+$document = new HtmlImporter()->import('<p>Hello <strong>world</strong></p>');
+```
+
+- `MarkdownImporter` needs `composer require league/commonmark` (only suggested by the package).
+- The result is always valid: do not clean the content before, nor catch exceptions. What ADF does not allow somewhere is
+  adapted (a heading in a list becomes a paragraph in bold, a table goes out of its list).
+- `readers: ['span.mention' => fn (\Dom\Element $element): ?Node => ...]` replaces what an element becomes, by CSS selector.
+- A single line break of Markdown is a space: give a `league/commonmark` converter with the `renderer.soft_break` option to
+  keep it.
 
 ## Load
 
