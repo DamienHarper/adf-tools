@@ -77,6 +77,9 @@ of `main`: keep its name.
 - **Loading** (`Document::load()`, `Document::fromJson()`) is lenient: what this library does not know, or finds invalid, is
   kept as `UnknownNode`, `UnknownMark` or extra attributes, and serialized as it was. `strict: true` throws instead.
   **Building** (`append()`, `mark()`, constructors) always checks.
+- **Searching and transforming** (`find()`, `transform()`, `replace()` on `BlockNode`) change the tree in place and check
+  the schema for what they add only: a loaded node stays where it was. An `UnknownNode` goes anywhere. `clone` is deep;
+  the marks, which never change, are shared.
 - `Enum\` holds the closed lists of values; arguments accept the enum or its value, getters return the enum.
 - `Builder\` holds one trait per node, used by the nodes it is allowed in. They return the child (`Paragraph<static>`), and
   `end()` its parent: the generics keep the type of the parents, checked by PHPStan in `tests/Types/`.

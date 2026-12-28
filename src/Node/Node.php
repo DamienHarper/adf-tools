@@ -36,6 +36,14 @@ abstract class Node extends Element
     private array $marks = [];
 
     /**
+     * Copies the node, which has no parent, and its content.
+     */
+    public function __clone()
+    {
+        $this->parent = null;
+    }
+
+    /**
      * Returns the node this one was added to.
      *
      * @return null|TParent
@@ -96,6 +104,32 @@ abstract class Node extends Element
 
             $this->marks[] = $mark;
         }
+
+        return $this;
+    }
+
+    /**
+     * Returns the first mark of a class, or null when the node does not have it.
+     *
+     * @template T of MarkNode
+     *
+     * @param class-string<T> $class
+     *
+     * @return null|T
+     */
+    public function getMark(string $class): ?MarkNode
+    {
+        return array_find($this->marks, static fn (MarkNode $mark): bool => $mark instanceof $class);
+    }
+
+    /**
+     * Removes the marks of the given classes.
+     *
+     * @param class-string<MarkNode> ...$classes
+     */
+    public function unmark(string ...$classes): static
+    {
+        $this->marks = array_values(array_filter($this->marks, static fn (MarkNode $mark): bool => !array_any($classes, static fn (string $class): bool => $mark instanceof $class)));
 
         return $this;
     }

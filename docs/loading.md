@@ -89,33 +89,19 @@ In both modes, a JSON which is not a document (without `type`, with a `content` 
 ## Walking through a document
 
 `getContent()` returns the children of a block, `getMarks()` the marks of a node, `getParent()` its parent, and each class
-has a getter for each of its attributes. To list the links of a document, for example:
+has a getter for each of its attributes. `find()` looks for the nodes of a class in the whole document:
 
 ```php
-use DH\Adf\Node\BlockNode;
+use DH\Adf\Node\Inline\Text;
 use DH\Adf\Node\Mark\Link;
-use DH\Adf\Node\Node;
 
-function findLinks(Node $node): array
-{
-    $links = [];
-
-    foreach ($node->getMarks() as $mark) {
-        if ($mark instanceof Link) {
-            $links[] = $mark->getHref();
-        }
-    }
-
-    foreach ($node instanceof BlockNode ? $node->getContent() : [] as $child) {
-        $links = [...$links, ...findLinks($child)];
-    }
-
-    return $links;
+foreach (Document::fromJson($json)->find(Text::class) as $text) {
+    echo $text->getMark(Link::class)?->getHref();
 }
-
-echo implode("\n", findLinks(Document::fromJson($json)));
 ```
 
 ```text
 https://example.com/docs
 ```
+
+See [Searching and transforming](transforming.md) to go further, and to change a document.

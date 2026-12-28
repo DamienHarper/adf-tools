@@ -1,6 +1,6 @@
 ---
 name: adf-tools
-description: "Use when writing or reviewing PHP code that depends on damienharper/adf-tools 2.x: building Atlassian Document Format (ADF) documents for Jira Cloud or Confluence Cloud (descriptions, comments, pages), loading the ones their APIs return, or exporting them to HTML, Markdown or plain text. For the 2.x line only; the exporters and the constants of 1.x differ."
+description: "Use when writing or reviewing PHP code that depends on damienharper/adf-tools 2.x: building Atlassian Document Format (ADF) documents for Jira Cloud or Confluence Cloud (descriptions, comments, pages), loading the ones their APIs return, searching or changing them, or exporting them to HTML, Markdown or plain text. For the 2.x line only; the exporters and the constants of 1.x differ."
 ---
 
 # adf-tools 2.x (damienharper/adf-tools)
@@ -55,6 +55,30 @@ $document = Document::load(['version' => 1, 'type' => 'doc', 'content' => []]);
 - Unknown nodes and marks are kept (`UnknownNode`, `UnknownMark`); `strict: true` throws instead.
 - Walk with `getContent()` (`BlockNode` only), `getMarks()` and `getParent()`. Getters return enums (`PanelType::Info`),
   not strings.
+
+## Search and transform
+
+```php
+use DH\Adf\Node\Block\Document;
+use DH\Adf\Node\Inline\InlineCard;
+use DH\Adf\Node\Inline\Mention;
+use DH\Adf\Node\Inline\Text;
+
+$document = new Document()->paragraph()->text('PRJ-1: ask ')->mention('42', '@Luke')->end();
+
+$ids = array_map(fn (Mention $mention): string => $mention->getId(), $document->find(Mention::class));
+
+$document->transform(Text::class, fn (Text $text): array => $text->replaceMatches(
+    '/\bPRJ-\d+\b/',
+    fn (array $match): InlineCard => new InlineCard('https://example.com/browse/'.$match[0]),
+));
+```
+
+- Do not write a recursive walk: `find()`, `findFirst()` and `walk()` go through every depth. They take a class of nodes; for
+  a mark, `$text->getMark(Link::class)`.
+- `transform()` changes the document (`clone` it before to keep the original). Its function returns a node, or a list of
+  nodes: `[]` removes the node.
+- `replace($node, ...$nodes)` and `remove($node)` for a single node, `withText()` for another text with the same marks.
 
 ## Export
 
