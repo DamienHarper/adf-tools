@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DH\Adf\Node;
 
+use DH\Adf\Diff\ChangeMark;
+
 /**
  * Node of a document.
  *
@@ -249,7 +251,7 @@ abstract class Node extends Element
 
     private function checkMark(MarkNode $mark): void
     {
-        if (!$mark instanceof UnknownMark && !\in_array($mark::class, static::ALLOWED_MARKS, true)) {
+        if (!$mark instanceof UnknownMark && !$mark instanceof ChangeMark && !\in_array($mark::class, static::ALLOWED_MARKS, true)) {
             throw new \InvalidArgumentException(\sprintf('Invalid mark "%s" for node "%s".', $mark->getType(), $this->getType()));
         }
     }

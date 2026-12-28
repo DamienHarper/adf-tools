@@ -113,3 +113,20 @@ $text = new PlainTextExporter(includeLinkUrls: true)->export($document);
   `mediaUrl: fn (Media|MediaInline $media): ?string` gives the URL of the ones hosted by Atlassian.
 - `renderers: [Mention::class => fn (Mention $mention, string $content): string => ...]` replaces the output of a class of
   nodes or marks. Its result is written as is: escape the values with `HtmlExporter::escape()`.
+
+## Compare two versions
+
+```php
+use DH\Adf\Diff\Differ;
+use DH\Adf\Exporter\HtmlExporter;
+use DH\Adf\Node\Block\Document;
+
+$old = new Document()->paragraph()->text('Due on Monday')->end();
+$new = new Document()->paragraph()->text('Due on Friday')->end();
+
+$diff = new Differ()->compare($old, $new);
+$html = new HtmlExporter()->export($diff->getDocument()); // <ins class="adf-inserted">, <del class="adf-deleted">
+```
+
+- `isEmpty()`, and `getChanges()`: list of `Change` (`type`, `old`, `new`), one for each block that is not the same.
+- `getDocument()` is made to be exported, by any exporter: never send it to Jira or Confluence.

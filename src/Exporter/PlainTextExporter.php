@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DH\Adf\Exporter;
 
+use DH\Adf\Diff\ChangeMark;
+use DH\Adf\Diff\Deleted;
 use DH\Adf\Node\Block\BlockCard;
 use DH\Adf\Node\Block\EmbedCard;
 use DH\Adf\Node\Block\Expand;
@@ -52,14 +54,20 @@ final class PlainTextExporter extends AbstractTextExporter
 
         foreach ($nodes as $i => $node) {
             $marks = $node->getMarks();
+            $next = ($nodes[$i + 1] ?? null)?->getMarks() ?? [];
+            $change = $node->getMark(ChangeMark::class);
 
             // the texts of a link are exported one by one: its URL comes after the last one
-            if (($nodes[$i + 1] ?? null) instanceof Node) {
-                $next = $nodes[$i + 1]->getMarks();
-                $marks = array_values(array_filter($marks, static fn (MarkNode $mark): bool => !$mark instanceof Link || !self::hasMark($next, $mark)));
+            $marks = array_values(array_filter($marks, fn (MarkNode $mark): bool => ($mark !== $change || $this->hasRenderer($mark)) && (!$mark instanceof Link || !self::hasMark($next, $mark))));
+            $content = $this->renderMarks($marks, $this->renderCustom($node, '') ?? $this->renderNode($node, ''), $node);
+
+            // same for the texts of a change
+            if ($change instanceof ChangeMark && !$this->hasRenderer($change)) {
+                [$start, $end] = self::getDelimiters($change);
+                $content = (self::hasMark(($nodes[$i - 1] ?? null)?->getMarks() ?? [], $change) ? '' : $start).$content.(self::hasMark($next, $change) ? '' : $end);
             }
 
-            $output .= $this->renderMarks($marks, $this->renderCustom($node, '') ?? $this->renderNode($node, ''), $node);
+            $output .= $content;
         }
 
         return $output;
@@ -95,7 +103,23 @@ final class PlainTextExporter extends AbstractTextExporter
     #[\Override]
     protected function renderMark(MarkNode $mark, string $content, Node $node): string
     {
+        if ($mark instanceof ChangeMark) {
+            [$start, $end] = self::getDelimiters($mark);
+
+            return $start.$content.$end;
+        }
+
         return $this->includeLinkUrls && $mark instanceof Link && $mark->getHref() !== $content && self::isSafeUrl($mark->getHref()) ? \sprintf('%s (%s)', $content, $mark->getHref()) : $content;
+    }
+
+    /**
+     * Returns what is written around a change, as `git diff --word-diff` does.
+     *
+     * @return array{string, string}
+     */
+    private static function getDelimiters(ChangeMark $mark): array
+    {
+        return $mark instanceof Deleted ? ['[-', '-]'] : ['{+', '+}'];
     }
 
     private function renderCard(BlockCard|InlineCard $card): string

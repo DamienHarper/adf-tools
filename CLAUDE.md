@@ -82,6 +82,9 @@ of `main`: keep its name.
   the marks, which never change, are shared.
 - `Template\Template` replaces the `{{ name }}` of a document in a single `transform()`, so that a value is never read as a
   template.
+- `Diff\Differ` compares two documents: `Sequence` matches the blocks which are the same, a similarity of their words pairs
+  the others, then `Sequence` matches the words. Its result has `ChangeMark`s, which are not in the ADF schema: the exporters
+  know them.
 - `Enum\` holds the closed lists of values; arguments accept the enum or its value, getters return the enum.
 - `Builder\` holds one trait per node, used by the nodes it is allowed in. They return the child (`Paragraph<static>`), and
   `end()` its parent: the generics keep the type of the parents, checked by PHPStan in `tests/Types/`.

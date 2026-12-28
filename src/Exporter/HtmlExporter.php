@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DH\Adf\Exporter;
 
+use DH\Adf\Diff\Deleted;
+use DH\Adf\Diff\Inserted;
 use DH\Adf\Enum\Alignment as AlignmentValue;
 use DH\Adf\Enum\MediaLayout;
 use DH\Adf\Enum\PanelType;
@@ -221,6 +223,8 @@ final class HtmlExporter extends AbstractExporter
             $mark instanceof Indentation => self::styled('div', $content, ['margin-inline-start' => \sprintf('%dpx', 30 * $mark->getLevel())]),
             $mark instanceof FontSize => self::tag('div', $content, ['class' => 'adf-font-size-'.$mark->getFontSize()]),
             $mark instanceof Breakout => self::tag('div', $content, ['class' => 'adf-breakout-'.$mark->getMode()->value]),
+            $mark instanceof Inserted => self::tag('ins', $content, ['class' => 'adf-inserted']),
+            $mark instanceof Deleted => self::tag('del', $content, ['class' => 'adf-deleted']),
             default => $content,
         };
     }

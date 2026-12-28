@@ -196,6 +196,21 @@ abstract class BlockNode extends Node
         return $this;
     }
 
+    /**
+     * Returns a copy of the node with another content, which is not checked.
+     *
+     * @param list<Node> $content
+     *
+     * @internal
+     */
+    public function withContent(array $content): static
+    {
+        $copy = clone $this;
+        $copy->setContent($content);
+
+        return $copy;
+    }
+
     #[\Override]
     public function withAttributes(array $attributes): static
     {

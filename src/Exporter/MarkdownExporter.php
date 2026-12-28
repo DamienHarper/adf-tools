@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace DH\Adf\Exporter;
 
+use DH\Adf\Diff\ChangeMark;
+use DH\Adf\Diff\Deleted;
+use DH\Adf\Diff\Inserted;
 use DH\Adf\Enum\PanelType;
 use DH\Adf\Node\Block\BlockCard;
 use DH\Adf\Node\Block\Blockquote;
@@ -80,7 +83,13 @@ final class MarkdownExporter extends AbstractTextExporter
     #[\Override]
     protected function renderInline(array $nodes): string
     {
-        $output = $this->renderRun(array_map(fn (Node $node): array => [$node, array_values(array_filter($node->getMarks(), $this->isWritten(...)))], $nodes), ' ', ' ');
+        $output = $this->renderRun(array_map(function (Node $node): array {
+            $marks = array_values(array_filter($node->getMarks(), $this->isWritten(...)));
+            // what changed goes around the other marks
+            usort($marks, static fn (MarkNode $a, MarkNode $b): int => $b instanceof ChangeMark <=> $a instanceof ChangeMark);
+
+            return [$node, $marks];
+        }, $nodes), ' ', ' ');
 
         // the line breaks at the end of a block are not visible
         return str_replace(self::BREAK, self::LINE_BREAK, (string) preg_replace('/[\s'.self::BREAK.']+$/uD', '', mb_ltrim($output)));
@@ -136,6 +145,13 @@ final class MarkdownExporter extends AbstractTextExporter
     protected function renderMark(MarkNode $mark, string $content, Node $node): string
     {
         // the marks of the texts are exported by renderRun(), these are the ones of the blocks
+        if ($mark instanceof ChangeMark) {
+            $tag = $mark instanceof Deleted ? 'del' : 'ins';
+
+            // Markdown is not read right after a tag which starts a block
+            return \sprintf($node instanceof Rule ? "<%1\$s>\n\n%2\$s\n\n</%1\$s>" : '<%1$s>%2$s</%1$s>', $tag, $content);
+        }
+
         return $mark instanceof Link ? $this->renderLink($mark->getHref(), $content) : $content;
     }
 
@@ -192,7 +208,7 @@ final class MarkdownExporter extends AbstractTextExporter
     {
         return $this->hasRenderer($mark) || match (true) {
             $mark instanceof Link => self::isSafeUrl($mark->getHref()),
-            $mark instanceof Code, $mark instanceof Strong, $mark instanceof Em, $mark instanceof Strike, $mark instanceof Underline, $mark instanceof Subsup => true,
+            $mark instanceof Code, $mark instanceof Strong, $mark instanceof Em, $mark instanceof Strike, $mark instanceof Underline, $mark instanceof Subsup, $mark instanceof ChangeMark => true,
             default => false,
         };
     }
@@ -223,13 +239,14 @@ final class MarkdownExporter extends AbstractTextExporter
         return $start.match (true) {
             $mark instanceof Link => ('!' === $before ? '<!-- -->' : '').$this->renderLink($mark->getHref(), $content, $mark->getTitle()),
             $mark instanceof Strong => self::canDelimit('**', $content, $before, $after) ? '**'.$content.'**' : '<strong>'.$content.'</strong>',
-            $mark instanceof Strike => self::canDelimit('~~', $content, $before, $after) ? '~~'.$content.'~~' : '<del>'.$content.'</del>',
+            $mark instanceof Strike, $mark instanceof Deleted => self::canDelimit('~~', $content, $before, $after) ? '~~'.$content.'~~' : '<del>'.$content.'</del>',
             $mark instanceof Em => match (true) {
                 self::canDelimit('_', $content, $before, $after) => '_'.$content.'_',
                 self::canDelimit('*', $content, $before, $after) => '*'.$content.'*',
                 default => '<em>'.$content.'</em>',
             },
             $mark instanceof Subsup => \sprintf('<%1$s>%2$s</%1$s>', $mark->getSubType()->value, $content),
+            $mark instanceof Inserted => '<ins>'.$content.'</ins>',
             default => '<u>'.$content.'</u>',
         }.$end;
     }
@@ -300,7 +317,13 @@ final class MarkdownExporter extends AbstractTextExporter
 
     private function renderCodeBlock(CodeBlock $block): string
     {
+        $language = (string) preg_replace('/[`\s].*/s', '', $block->getLanguage() ?? '');
         $text = implode('', array_map(static fn (Node $node): string => $node instanceof Text ? $node->getText() : '', $block->getContent()));
+
+        if (array_any($block->getContent(), static fn (Node $node): bool => $node->getMark(ChangeMark::class) instanceof ChangeMark)) {
+            $language = 'diff';
+            $text = self::renderCodeDiff($block);
+        }
 
         if ($this->isInCell) {
             return implode("\n", array_map(static fn (string $line): string => '' === mb_trim($line) ? '' : self::code($line), explode("\n", $text)));
@@ -308,7 +331,24 @@ final class MarkdownExporter extends AbstractTextExporter
 
         $fence = str_repeat('`', max(3, self::countBackticks($text) + 1));
 
-        return $fence.preg_replace('/[`\s].*/s', '', $block->getLanguage() ?? '')."\n".$text.(str_ends_with($text, "\n") || '' === $text ? '' : "\n").$fence;
+        return $fence.$language."\n".$text.(str_ends_with($text, "\n") || '' === $text ? '' : "\n").$fence;
+    }
+
+    /**
+     * Writes "+", "-" or a space before each line of a compared code.
+     */
+    private static function renderCodeDiff(CodeBlock $block): string
+    {
+        $lines = [];
+
+        foreach ($block->getContent() as $node) {
+            $mark = $node->getMark(ChangeMark::class);
+            $prefix = $mark instanceof ChangeMark ? ($mark instanceof Deleted ? '-' : '+') : ' ';
+            $text = $node instanceof Text ? preg_replace('/\n$/D', '', $node->getText()) : '';
+            array_push($lines, ...array_map(static fn (string $line): string => $prefix.$line, explode("\n", (string) $text)));
+        }
+
+        return implode("\n", $lines);
     }
 
     private function renderPanel(Panel $panel, string $content): string
