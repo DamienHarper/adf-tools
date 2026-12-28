@@ -40,7 +40,12 @@
       "DH\\Adf\\Tests\\": "tests"
     }
   },
+  "suggest": {
+    "ext-dom": "To import HTML or Markdown",
+    "league/commonmark": "To import Markdown (^2.11)"
+  },
   "require-dev": {
+    "ext-dom": "*",
     "justinrainbow/json-schema": "^6.16",
     "league/commonmark": "^2.11",
     "phpunit/phpunit": "^13.4"
