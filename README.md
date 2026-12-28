@@ -56,6 +56,11 @@ This is the documentation of 2.x; the one of 1.x is on its [branch](https://gith
 The format itself is described by Atlassian: [structure](https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/)
 and [JSON schema](https://unpkg.com/@atlaskit/adf-schema/dist/json-schema/v1/full.json).
 
+### Using Symfony?
+
+[adf-bundle](https://github.com/DamienHarper/adf-bundle) brings the library to Symfony: Twig filters, a Doctrine type, and a
+form field written in Markdown with a live preview.
+
 ### Using an AI coding agent?
 
 The package ships an [Agent Skill](https://agentskills.io) describing its API, in `vendor/damienharper/adf-tools/skills/`
